@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>Retrospectiva 2026 · Gestão de Conhecimento</title>
+<style>
+  :root {
+    --verde: #008000;
+    --verde-escuro: #004d00;
+    --vermelho: #D32F2F;
+    --vermelho-escuro: #B71C1C;
+    --dourado: #FFD700;
+    --branco: #ffffff;
+    --card-bg: rgba(0, 35, 0, 0.62);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: var(--branco);
+    background-color: var(--verde);
+    /* Vinheta sutil: #008000 dominante no centro, mais escuro nas bordas */
+    background-image: radial-gradient(ellipse at center,
+      var(--verde) 0%, var(--verde) 55%, #006400 80%, var(--verde-escuro) 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ---------- Neve ---------- */
+  #neve {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ---------- Varal de luzes ---------- */
+  .varal {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 70px;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .varal svg.fio { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lampada {
+    position: absolute;
+    width: 14px; height: 22px;
+    border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+    transform-origin: top center;
+    animation: piscar 1.6s ease-in-out infinite;
+  }
+  .lampada::before { /* soquete */
+    content: "";
+    position: absolute; top: -6px; left: 3px;
+    width: 8px; height: 7px;
+    background: #2b2b2b; border-radius: 2px;
+  }
+  .lampada.c0 { --cor: #ff3b3b; }
+  .lampada.c1 { --cor: var(--dourado); }
+  .lampada.c2 { --cor: #3fa9ff; }
+  .lampada.c3 { --cor: #ffffff; }
+  .lampada { background: var(--cor); box-shadow: 0 0 10px 3px var(--cor); }
+  .lampada.alt { animation-delay: .8s; }
+
+  @keyframes piscar {
+    0%, 100% { opacity: 1;   box-shadow: 0 0 14px 4px var(--cor); }
+    50%      { opacity: .35; box-shadow: 0 0 2px 0 var(--cor); }
+  }
+
+  /* ---------- Botão de som ---------- */
+  .btn-som {
+    position: fixed; top: 24px; right: 24px;
+    z-index: 20;
+    max-width: calc(100vw - 48px); /* nunca ultrapassa a borda direita */
+    white-space: normal;
+    text-align: center;
+    padding: 10px 16px;
+    font-size: .95rem; font-weight: 600;
+    color: var(--branco);
+    background: linear-gradient(180deg, var(--vermelho), var(--vermelho-escuro));
+    border: 2px solid var(--dourado);
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-som:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,215,0,.35); }
+  .btn-som:focus-visible { outline: 3px solid var(--dourado); outline-offset: 3px; }
+
+  /* ---------- Layout principal ---------- */
+  main {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    min-height: 100dvh; /* altura visível real (desconta barras do navegador) */
+    display: flex; align-items: center; justify-content: center;
+    gap: clamp(24px, 5vw, 72px);
+    padding: 84px 24px 64px;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- Árvore ---------- */
+  .arvore {
+    position: relative;
+    width: clamp(180px, 24vw, 300px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .arvore::before { /* brilho dourado por trás */
+    content: "";
+    position: absolute; inset: -18%;
+    background: radial-gradient(circle, rgba(255,215,0,.55) 0%, rgba(255,215,0,.18) 40%, transparent 70%);
+    filter: blur(8px);
+    animation: pulsar 3.5s ease-in-out infinite;
+    z-index: -1;
+  }
+  .arvore img, .arvore svg { width: 100%; height: auto; display: block; }
+  @keyframes pulsar {
+    0%, 100% { opacity: .75; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.06); }
+  }
+
+  /* ---------- Card central ---------- */
+  .card {
+    width: min(520px, 100%);
+    padding: 28px 34px 26px;
+    text-align: center;
+    background: var(--card-bg);
+    border: 2px solid var(--dourado);
+    border-radius: 20px;
+    box-shadow: 0 0 0 6px rgba(255,215,0,.12), 0 18px 50px rgba(0,0,0,.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .estrela-topo { color: var(--dourado); font-size: 1.6rem; letter-spacing: .6em; margin-bottom: 8px; }
+  .card h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    color: var(--dourado);
+    text-shadow: 0 2px 10px rgba(0,0,0,.45);
+    line-height: 1.1;
+  }
+  .divisor {
+    width: 120px; height: 2px; margin: 16px auto;
+    background: linear-gradient(90deg, transparent, var(--dourado), transparent);
+  }
+  .assinatura { font-size: .95rem; font-style: italic; opacity: .9; }
+
+  form { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 1.05rem;
+    color: #1b1b1b;
+    background: rgba(255,255,255,.95);
+    border: 2px solid var(--dourado);
+    border-radius: 12px;
+    outline: none;
+    transition: box-shadow .2s ease;
+  }
+  input[type="text"]:focus { box-shadow: 0 0 0 4px rgba(255,215,0,.45); }
+
+  .btn-comecar {
+    padding: 15px 20px;
+    font-size: 1.2rem; font-weight: 700; letter-spacing: .03em;
+    color: var(--branco);
+    background: linear-gradient(180deg, var(--vermelho), var(--vermelho-escuro));
+    border: 2px solid var(--dourado);
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #7f0f0f, 0 10px 22px rgba(0,0,0,.35);
+    transition: transform .12s ease, box-shadow .12s ease, filter .2s ease;
+  }
+  .btn-comecar:hover { filter: brightness(1.08); box-shadow: 0 6px 0 #7f0f0f, 0 0 22px rgba(255,215,0,.55); }
+  .btn-comecar:active { transform: translateY(4px); box-shadow: 0 2px 0 #7f0f0f, 0 6px 14px rgba(0,0,0,.35); }
+  .btn-comecar:focus-visible { outline: 3px solid var(--branco); outline-offset: 3px; }
+
+  .erro { min-height: 1.2em; font-size: .9rem; color: #ffe082; }
+
+  /* ---------- Cantoneiras ---------- */
+  .cantoneira {
+    position: fixed; bottom: 0;
+    width: clamp(140px, 20vw, 240px);
+    z-index: 6; pointer-events: none;
+  }
+  .cantoneira.esq { left: 0; }
+  .cantoneira.dir { right: 0; transform: scaleX(-1); }
+
+  /* ---------- Transição ---------- */
+  .transicao {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px;
+    padding: 24px; text-align: center;
+    background: radial-gradient(ellipse at center, rgba(0,77,0,.92), rgba(0,30,0,.97));
+    opacity: 0; visibility: hidden;
+    transition: opacity .8s ease, visibility .8s ease;
+  }
+  .transicao.ativa { opacity: 1; visibility: visible; }
+  .transicao p {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.4rem, 3.6vw, 2.2rem);
+    color: var(--branco);
+  }
+  .transicao strong { color: var(--dourado); }
+  .sub-transicao { font-size: .95rem; opacity: .8; font-style: italic; }
+  .spinner-estrela {
+    font-size: 3rem; color: var(--dourado);
+    animation: girar 2s linear infinite;
+    text-shadow: 0 0 18px rgba(255,215,0,.8);
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  /* Garante que [hidden] vença regras de display (ex.: main { display:flex }) */
+  [hidden] { display: none !important; }
+
+  /* =========================================================
+     TELA 2 · Transmissão em vídeo
+     ========================================================= */
+  .tela-video {
+    position: fixed; inset: 0; z-index: 50;
+    width: 100vw;
+    height: 100vh; height: 100dvh;
+    background: #000000;
+    overflow: hidden;
+    animation: fadeVideo .6s ease both;
+  }
+  @keyframes fadeVideo { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes surgir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  body.modo-video { overflow: hidden; }
+
+  .tela-video video {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: contain; /* vídeo inteiro, centralizado, sem cortes nem barras de rolagem */
+    background: #000000;
+  }
+  .tela-video.mudo { cursor: pointer; } /* som bloqueado: um toque na tela ativa o áudio */
+  .aviso-video {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+    font-size: 1rem; color: #ffe082;
+    background: rgba(0,0,0,.82);
+  }
+
+  /* =========================================================
+     TELA 2B · Alerta e Narração
+     ========================================================= */
+  body.modo-alerta {
+    background-color: #0a140a;
+    background-image: radial-gradient(ellipse at center, #0f1f0f 0%, #0a140a 60%, #050a05 100%);
+  }
+  body.modo-alerta #neve { opacity: .4; }                 /* neve sutil */
+  body.modo-alerta .varal,
+  body.modo-alerta .cantoneira { display: none; }
+
+  .brilho-alerta { /* bordas pulsando em vermelho e verde */
+    position: fixed; inset: 0; z-index: 2;
+    pointer-events: none;
+    animation: bordaAlerta 2.4s ease-in-out infinite;
+  }
+  @keyframes bordaAlerta {
+    0%, 100% { box-shadow: inset 0 0 90px 20px rgba(211,47,47,.55); }
+    50%      { box-shadow: inset 0 0 90px 20px rgba(0,160,0,.45); }
+  }
+
+  .tela-alerta {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px;
+    padding: 16px 24px 20px;
+    animation: surgir .6s ease both;
+  }
+
+  .emblema-alerta {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 20px;
+    font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--dourado);
+    background: rgba(211,47,47,.18);
+    border: 1px solid var(--vermelho);
+    border-radius: 999px;
+    box-shadow: 0 0 18px rgba(211,47,47,.45);
+    text-align: center;
+    animation: piscaEmblema 1.1s steps(2, jump-none) infinite;
+  }
+  @keyframes piscaEmblema { 50% { border-color: var(--dourado); box-shadow: 0 0 26px rgba(255,215,0,.35); } }
+
+  .card-alerta {
+    width: min(980px, 100%);
+    display: grid;
+    /* GIF limitado também pela altura da janela */
+    grid-template-columns: minmax(180px, min(300px, 38vh)) 1fr;
+    gap: clamp(18px, 2.6vw, 30px);
+    align-items: center;
+    padding: clamp(14px, 2.2vw, 24px) clamp(18px, 2.6vw, 30px);
+    background: linear-gradient(160deg, rgba(20,8,8,.92), rgba(8,18,8,.94));
+    border: 2px solid var(--vermelho);
+    border-radius: 16px;
+    box-shadow:
+      inset 0 0 0 1px rgba(255,215,0,.35),
+      0 0 34px rgba(211,47,47,.35),
+      0 22px 60px rgba(0,0,0,.6);
+    position: relative;
+  }
+  .card-alerta::before { /* faixa dourada estilo "comunicado oficial" */
+    content: "";
+    position: absolute; top: 0; left: 24px; right: 24px; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--dourado), transparent);
+  }
+
+  .moldura-vilao {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border: 4px solid var(--vermelho);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 0 22px 4px rgba(211,47,47,.75), 0 18px 40px rgba(0,0,0,.7);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .moldura-vilao img { display: block; }
+
+  .texto-alerta h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+    line-height: 1.15;
+    color: var(--dourado);
+    text-shadow: 0 0 14px rgba(211,47,47,.6);
+    margin-bottom: 10px;
+  }
+  .texto-alerta p {
+    font-size: clamp(.98rem, 1.5vw, 1.08rem);
+    line-height: 1.5;
+    color: #f1f1f1;
+    margin-bottom: 9px;
+    opacity: 0;
+    animation: entrarParagrafo .7s ease forwards;
+  }
+  .texto-alerta p:nth-of-type(1) { animation-delay: .3s; }
+  .texto-alerta p:nth-of-type(2) { animation-delay: 1.1s; }
+  .texto-alerta p:nth-of-type(3) { animation-delay: 1.9s; }
+  .texto-alerta strong { color: var(--dourado); }
+  @keyframes entrarParagrafo { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+  .btn-narracao {
+    margin-top: 4px;
+    padding: 7px 14px;
+    font-size: .85rem; font-weight: 600;
+    color: var(--dourado);
+    background: transparent;
+    border: 1px solid rgba(255,215,0,.55);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s ease;
+  }
+  .btn-narracao:hover { background: rgba(255,215,0,.12); }
+  .btn-narracao:focus-visible { outline: 2px solid var(--dourado); outline-offset: 3px; }
+  .dica-narracao { font-size: .82rem; color: #ffe082; margin-top: 6px; min-height: 1em; }
+
+  .btn-missao {
+    padding: 15px 30px;
+    font-size: 1.2rem; font-weight: 700; letter-spacing: .02em;
+    color: var(--branco);
+    background: linear-gradient(180deg, var(--vermelho), var(--vermelho-escuro));
+    border: 2px solid var(--dourado);
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #7f0f0f, 0 0 18px rgba(255,215,0,.4);
+    transition: transform .12s ease, box-shadow .12s ease, filter .2s ease;
+  }
+  .btn-missao:hover { filter: brightness(1.08); box-shadow: 0 6px 0 #7f0f0f, 0 0 28px rgba(255,215,0,.7); }
+  .btn-missao:active { transform: translateY(4px); box-shadow: 0 2px 0 #7f0f0f, 0 6px 14px rgba(0,0,0,.35); }
+  .btn-missao:focus-visible { outline: 3px solid var(--branco); outline-offset: 3px; }
+
+  /* =========================================================
+     TELA 3 · Caverna do Grinch
+     ========================================================= */
+  body.modo-caverna { overflow: hidden; background: #050905; }
+  body.modo-caverna .varal,
+  body.modo-caverna .cantoneira { display: none; }
+  body.modo-caverna #neve { z-index: 15; opacity: .28; } /* partículas no ar, por cima do cenário */
+
+  .tela-caverna {
+    position: fixed; inset: 0; z-index: 10;
+    overflow: hidden;
+    background: #050905;
+    color: var(--branco);
+  }
+
+  /* ---------- HUD translúcido (sobreposto ao cenário) ---------- */
+  .hud {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    gap: 12px;
+    padding: 8px 18px 22px;
+    background: linear-gradient(180deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.28) 65%, transparent 100%);
+    pointer-events: none; /* só os controles capturam clique; o resto vai para a caverna */
+    text-shadow: 0 1px 4px rgba(0,0,0,.9);
+  }
+  .hud > * { pointer-events: auto; }
+  .hud-esq { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .92rem; }
+  .hud-esq strong { color: var(--dourado); }
+  .hud-sep { opacity: .5; }
+  .hud-dir { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .cronometro {
+    font-family: "Consolas", "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.4rem, 3vw, 2.3rem); font-weight: 800;
+    color: var(--dourado);
+    text-shadow: 0 0 12px rgba(255,215,0,.5), 0 1px 4px rgba(0,0,0,.9);
+    padding: 2px 16px;
+    border: 1px solid rgba(255,215,0,.45);
+    border-radius: 12px;
+    background: rgba(0,0,0,.32);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    line-height: 1.15;
+    transition: color .3s ease, border-color .3s ease;
+  }
+  .cronometro.urgente {
+    color: #ff5252; border-color: #ff1744;
+    text-shadow: 0 0 18px rgba(255,23,68,.8);
+    animation: pulsoUrgente 1s ease-in-out infinite;
+  }
+  @keyframes pulsoUrgente { 50% { transform: scale(1.08); } }
+
+  .btn-hud {
+    padding: 7px 14px;
+    font-size: .9rem; font-weight: 700;
+    color: var(--branco);
+    background: rgba(0,0,0,.32);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,215,0,.6);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s ease;
+  }
+  .btn-hud:hover { background: rgba(255,215,0,.2); }
+  .btn-hud:focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+  .btn-hud[aria-pressed="false"] { opacity: .65; }
+
+  .toast-dica {
+    position: absolute; top: 78px; left: 50%; transform: translateX(-50%);
+    z-index: 25;
+    max-width: min(480px, 92vw);
+    padding: 8px 16px;
+    font-size: .9rem; text-align: center;
+    color: #1b1300;
+    background: rgba(255,215,0,.92);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.5);
+    pointer-events: none;
+  }
+
+  /* ---------- Cenário: imagem fullscreen (cobre a tela, sem barras) ---------- */
+  .cena {
+    position: absolute; inset: 0;
+    overflow: auto;              /* em telas estreitas permite arrastar para os lados */
+    overscroll-behavior: contain;
+    scrollbar-width: none;       /* …mas sem barras de rolagem visíveis */
+    -ms-overflow-style: none;
+  }
+  .cena::-webkit-scrollbar { display: none; }
+  .palco {
+    --ratio: 1.7778;             /* atualizado via JS com a proporção real da imagem */
+    position: relative;
+    width: max(100vw, 100vh * var(--ratio));
+    height: max(100vh, 100vw / var(--ratio));
+    outline: none;
+  }
+  @supports (height: 100dvh) {
+    .palco {
+      width: max(100vw, 100dvh * var(--ratio));
+      height: max(100dvh, 100vw / var(--ratio));
+    }
+  }
+  .cenario-img {
+    position: absolute; inset: 0; z-index: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    user-select: none; -webkit-user-select: none;
+    pointer-events: none;
+  }
+  /* vinheta leve para o clima de suspense */
+  .palco::after {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.45) 100%);
+    pointer-events: none;
+  }
+  .palco.sem-imagem { background: radial-gradient(ellipse at center, #0b170b 0%, #050905 75%); }
+  .palco.sem-imagem .cenario-img { display: none; }
+  .aviso-sem-imagem {
+    position: absolute; left: 50%; top: 50%; z-index: 3;
+    transform: translate(-50%, -50%);
+    padding: 10px 18px;
+    color: #ffe082;
+    background: rgba(0,0,0,.6);
+    border: 1px solid rgba(255,215,0,.4);
+    border-radius: 10px;
+  }
+
+  /* ---------- Áreas ocultas (hotspots) ---------- */
+  .objeto {
+    position: absolute; z-index: 2;
+    left: var(--x); top: var(--y); width: var(--w); height: var(--h);
+    padding: 0; border: 0; background: transparent;
+    color: inherit; font: inherit;
+    border-radius: 45%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: box-shadow .35s ease, background .35s ease;
+  }
+  .objeto:hover, .objeto:focus-visible {
+    background: radial-gradient(ellipse at center, rgba(255,215,0,.15) 0%, rgba(124,255,0,.07) 45%, transparent 72%);
+    box-shadow: 0 0 24px 4px rgba(255,215,0,.2), inset 0 0 28px rgba(124,255,0,.16);
+  }
+  .objeto:focus-visible { outline: 2px dashed rgba(255,215,0,.75); outline-offset: 2px; }
+  .objeto:disabled { cursor: default; }
+
+  /* Recuperado: selo ✔ discreto + brilho suave constante */
+  .objeto.resolvido {
+    background: radial-gradient(ellipse at center, rgba(105,240,174,.1) 0%, transparent 70%);
+    animation: brilhoResolvido 2.8s ease-in-out infinite;
+  }
+  @keyframes brilhoResolvido {
+    0%, 100% { box-shadow: 0 0 10px 0 rgba(105,240,174,.12); }
+    50%      { box-shadow: 0 0 22px 3px rgba(105,240,174,.3); }
+  }
+  .objeto.resolvido::after {
+    content: "✔";
+    position: absolute; left: 50%; top: 50%;
+    width: clamp(22px, 2.3vw, 34px); aspect-ratio: 1;
+    display: grid; place-items: center;
+    font-size: clamp(.8rem, 1.15vw, 1.1rem); font-weight: 900; line-height: 1;
+    color: #fff;
+    background: radial-gradient(circle at 35% 30%, #43a047, #1b5e20);
+    border: 2px solid #b9f6ca;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(105,240,174,.75), 0 2px 6px rgba(0,0,0,.6);
+    transform: translate(-50%, -50%);
+    animation: seloSurge .45s cubic-bezier(.2, 1.6, .4, 1) both;
+    pointer-events: none;
+  }
+  @keyframes seloSurge {
+    from { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  /* Dica: anel dourado sutil, levemente deslocado (região aproximada) */
+  .objeto.dica-alvo::before {
+    content: "";
+    position: absolute;
+    left: calc(50% + var(--dx, 0%)); top: calc(50% + var(--dy, 0%));
+    width: clamp(64px, 130%, 26vmin); aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 3px solid rgba(255,215,0,.85);
+    border-radius: 50%;
+    box-shadow: 0 0 18px 3px rgba(255,215,0,.4), inset 0 0 14px rgba(255,215,0,.28);
+    animation: anelDica 1s ease-in-out 3 both;
+    pointer-events: none;
+  }
+  @keyframes anelDica {
+    0%, 100% { opacity: .15; transform: translate(-50%, -50%) scale(.92); }
+    50%      { opacity: 1;   transform: translate(-50%, -50%) scale(1.06); }
+  }
+
+  /* ---------- Modo de calibração (index.html?calibrar=1) ---------- */
+  body.modo-calibrar .objeto {
+    outline: 2px dashed #ff4081; outline-offset: 0;
+    background: rgba(255,64,129,.14);
+    cursor: move; touch-action: none;
+  }
+  body.modo-calibrar .objeto::before {
+    content: attr(data-id);
+    position: absolute; left: 6px; top: 4px;
+    font: 800 15px/1 system-ui, sans-serif; color: #ff80ab;
+    text-shadow: 0 0 4px #000;
+  }
+  .alca {
+    position: absolute; right: -7px; bottom: -7px;
+    width: 14px; height: 14px;
+    background: #ff4081; border: 2px solid #fff; border-radius: 3px;
+    cursor: nwse-resize;
+  }
+  .painel-calibrar {
+    position: fixed; left: 12px; bottom: 12px; z-index: 70;
+    max-width: min(520px, 92vw);
+    padding: 10px 12px;
+    font: 12px/1.45 Consolas, "Courier New", monospace;
+    color: #fff;
+    background: rgba(0,0,0,.86);
+    border: 1px solid #ff4081;
+    border-radius: 8px;
+  }
+  .painel-calibrar pre { margin-top: 6px; max-height: 40vh; overflow: auto; white-space: pre; user-select: all; }
+
+  /* ---------- Modais (briefing e objetos) ---------- */
+  .modal-jogo {
+    width: min(620px, 92vw);
+    max-height: 90vh; max-height: 90dvh;
+    margin: auto;
+    padding: 0;
+    color: var(--branco);
+    background: linear-gradient(160deg, #0f2a0f, #071407);
+    border: 2px solid var(--dourado);
+    border-radius: 18px;
+    box-shadow: 0 0 0 6px rgba(255,215,0,.12), 0 24px 70px rgba(0,0,0,.7);
+    overflow: auto;
+  }
+  .modal-jogo::backdrop { background: rgba(0,0,0,.62); backdrop-filter: blur(3px); }
+  .modal-jogo[open] { animation: surgir .35s ease both; }
+  .modal-conteudo { padding: 22px 26px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .modal-cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .modal-tag {
+    align-self: flex-start;
+    font-size: .72rem; font-weight: 800; letter-spacing: .12em;
+    color: var(--dourado);
+    padding: 4px 10px;
+    border: 1px solid rgba(255,215,0,.5);
+    border-radius: 999px;
+  }
+  .modal-jogo h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+    color: var(--dourado);
+    line-height: 1.2;
+  }
+  .btn-fechar {
+    width: 34px; height: 34px;
+    font-size: 1rem; color: var(--branco);
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,215,0,.5);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .btn-fechar:hover { background: rgba(211,47,47,.6); }
+  .btn-fechar:focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+
+  .briefing-sub { line-height: 1.5; }
+  .briefing-sub strong { color: var(--dourado); }
+  .briefing-topicos { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .briefing-topicos li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px;
+    line-height: 1.45;
+    background: rgba(255,255,255,.05);
+    border-left: 4px solid var(--dourado);
+    border-radius: 10px;
+  }
+  .briefing-topicos .ico { font-size: 1.6rem; line-height: 1; }
+  .briefing-topicos strong { color: var(--dourado); }
+  .briefing-topicos em { font-style: italic; color: #c8e6c9; }
+  .briefing-acoes { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  /* Briefing compacto: cabe na altura da tela sem barra de rolagem */
+  .modal-briefing .modal-conteudo { padding: 16px 22px 18px; gap: 8px; }
+  .modal-briefing h2 { font-size: clamp(1.25rem, 2.6vw, 1.6rem); }
+  .modal-briefing .briefing-topicos { gap: 8px; }
+  .modal-briefing .briefing-topicos li { padding: 8px 12px; line-height: 1.4; }
+  .modal-briefing .briefing-topicos .ico { font-size: 1.35rem; }
+  .modal-briefing .btn-narracao { margin-top: 0; padding: 5px 12px; }
+  .modal-briefing .btn-missao { margin-top: 2px; padding: 12px 26px; font-size: 1.1rem; }
+  .briefing-acoes .dica-narracao:empty { display: none; }
+  .modal-jogo .btn-missao { align-self: center; margin-top: 6px; }
+
+  .etapa-rotulo { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #a5d6a7; }
+  .instrucao { font-size: 1.05rem; line-height: 1.5; margin-top: 4px; }
+  .area-desafio { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px 0 2px; }
+  .feedback { min-height: 1.4em; text-align: center; font-weight: 600; }
+  .feedback.ok { color: #b9f6ca; }
+  .feedback.erro { color: #ff8a80; }
+  .feedback.aviso { color: #ffe082; }
+
+  .opcao {
+    min-width: 120px;
+    padding: 12px 18px;
+    font-size: 1rem; font-weight: 700;
+    color: var(--branco);
+    background: linear-gradient(180deg, #1f4d1f, #123312);
+    border: 2px solid rgba(255,215,0,.7);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .opcao:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 14px rgba(255,215,0,.45); }
+  .opcao:focus-visible { outline: 3px solid var(--branco); outline-offset: 2px; }
+  .opcao:disabled { cursor: default; }
+  .opcao.queimado { background: linear-gradient(180deg, #ff6d00, #b71c1c); opacity: .8; text-decoration: line-through; }
+  .opcao.ativo { background: linear-gradient(180deg, #2e7d32, #1b5e20); border-color: #b9f6ca; box-shadow: 0 0 14px rgba(105,240,174,.6); }
+  .opcao.largo { flex: 1 1 260px; }
+  .linha-assoc { width: 100%; display: flex; align-items: center; gap: 10px; }
+  .meia-rotulo { flex: 0 0 78px; font-weight: 800; color: var(--dourado); white-space: nowrap; }
+  .opcao.digito { min-width: 56px; padding: 12px; font-size: 1.2rem; }
+  .sacode { animation: sacode .4s ease; }
+  @keyframes sacode { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+  .bloco-gelo {
+    width: min(220px, 60vw);
+    padding: 0; border: 0; background: none;
+    cursor: pointer;
+    filter: drop-shadow(0 0 12px rgba(170,225,255,.6));
+  }
+  .bloco-gelo:active { transform: scale(.97); }
+  .bloco-gelo:focus-visible { outline: 3px solid var(--dourado); outline-offset: 4px; border-radius: 14px; }
+  .bloco-gelo svg { width: 100%; height: auto; display: block; }
+  .bloco-gelo .trinca { opacity: 0; transition: opacity .15s ease; }
+  .bloco-gelo.n1 .trinca-1,
+  .bloco-gelo.n2 .trinca-1, .bloco-gelo.n2 .trinca-2,
+  .bloco-gelo.n3 .trinca { opacity: 1; }
+  .progresso-gelo { width: 100%; text-align: center; font-size: 1.3rem; font-weight: 800; color: #b3e5fc; }
+
+  .visor-cofre {
+    width: 100%; display: flex; justify-content: center; gap: 10px; margin-bottom: 4px;
+  }
+  .visor-cofre span {
+    width: 52px; height: 62px;
+    display: grid; place-items: center;
+    font-family: "Consolas", monospace; font-size: 2rem; font-weight: 800;
+    color: #b9f6ca;
+    background: #031003;
+    border: 2px solid var(--dourado);
+    border-radius: 10px;
+  }
+  .teclado { display: grid; grid-template-columns: repeat(5, auto); gap: 8px; justify-content: center; }
+
+  .selo-arquivo {
+    align-self: flex-start;
+    padding: 6px 14px;
+    font-weight: 800; letter-spacing: .04em;
+    color: #0b2a0b;
+    background: linear-gradient(90deg, #b9f6ca, #69f0ae);
+    border-radius: 999px;
+    box-shadow: 0 0 16px rgba(105,240,174,.5);
+  }
+  #arquivo-titulo { font-size: 1.2rem; color: var(--dourado); line-height: 1.3; }
+  .arquivo-corpo p, .arquivo-corpo li { line-height: 1.6; }
+  .arquivo-corpo ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .arquivo-corpo strong { color: var(--dourado); }
+
+  /* ---------- Aviso de tempo esgotado ---------- */
+  .icone-relogio { font-size: 4rem; animation: sacode .5s ease 3; }
+  #aviso-tempo { z-index: 60; }
+
+  /* =========================================================
+     TELA 4 · Natal Salvo (fundo branco festivo)
+     ========================================================= */
+  body.modo-final { background: #FFFFFF; overflow: hidden; }
+  body.modo-final .varal,
+  body.modo-final .cantoneira,
+  body.modo-final #neve { display: none; }
+
+  .tela-final {
+    --verde-natal: #008000;
+    --vermelho-natal: #D32F2F;
+    --dourado-natal: #D97706;
+    --chumbo: #1E293B;
+    position: fixed; inset: 0; z-index: 10;
+    overflow-x: hidden; overflow-y: auto;
+    color: var(--chumbo);
+    background:
+      radial-gradient(ellipse at center, #FFFFFF 58%, rgba(0,128,0,.07) 84%, rgba(217,119,6,.13) 100%),
+      #FFFFFF;
+    animation: surgir .7s ease both;
+  }
+
+  /* Cordão de luzinhas no topo */
+  .final-luzes {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 46px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .final-luzes svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .luz-final {
+    position: absolute;
+    width: 12px; height: 19px;
+    margin-left: -6px;
+    border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+    transform-origin: top center;
+    animation: piscarFinal 1.4s ease-in-out infinite;
+  }
+  .luz-final::before { /* soquete */
+    content: ""; position: absolute; top: -5px; left: 3px;
+    width: 6px; height: 6px; border-radius: 2px;
+    background: #475569;
+  }
+  .luz-final.vermelha { background: #D32F2F; box-shadow: 0 0 10px 2px rgba(211,47,47,.55); }
+  .luz-final.verde    { background: #008000; box-shadow: 0 0 10px 2px rgba(0,128,0,.5); animation-delay: .7s; }
+  @keyframes piscarFinal { 50% { opacity: .35; box-shadow: none; } }
+
+  /* Neve suave (flocos acinzentados para aparecer no branco) */
+  .final-neve { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .floco-final {
+    position: absolute; top: -12px;
+    border-radius: 50%;
+    background: rgba(148,163,184,.55);
+    box-shadow: 0 0 4px rgba(148,163,184,.5);
+    animation: cairFinal linear infinite;
+  }
+  @keyframes cairFinal {
+    from { transform: translate3d(0, -2vh, 0); }
+    to   { transform: translate3d(var(--deriva, 20px), 105vh, 0); }
+  }
+
+  /* Azevinho e bolinhas nos cantos */
+  .final-adorno {
+    position: absolute; top: 38px;
+    width: clamp(90px, 13vw, 170px); height: auto;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .final-adorno.esq { left: 6px; }
+  .final-adorno.dir { right: 6px; transform: scaleX(-1); }
+
+  .final-conteudo {
+    position: relative; z-index: 2;
+    width: min(1080px, 100%);
+    margin: 0 auto;
+    padding: 78px 24px 44px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 24px;
+    text-align: center;
+  }
+
+  /* Cabeçalho de vitória */
+  .selo-vitoria {
+    display: inline-block;
+    padding: 6px 18px;
+    font-size: .85rem; font-weight: 800; letter-spacing: .12em;
+    color: #FFFFFF;
+    background: var(--vermelho-natal);
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(211,47,47,.3);
+  }
+  .tela-final h2 {
+    max-width: 860px;
+    margin: 14px auto 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+    line-height: 1.22;
+    color: var(--verde-natal);
+  }
+  .tela-final h2:focus { outline: none; }
+  .tela-final h2 span { color: var(--vermelho-natal); }
+  .badge-desempenho {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 8px 18px;
+    font-weight: 700;
+    color: var(--chumbo);
+    background: #FFFBEB;
+    border: 2px solid var(--dourado-natal);
+    border-radius: 999px;
+  }
+
+  /* Card da rendição do Grinch */
+  .card-grinch {
+    width: min(860px, 100%);
+    display: grid; grid-template-columns: minmax(150px, 230px) 1fr; align-items: center;
+    gap: 22px;
+    padding: 18px 22px;
+    text-align: left;
+    background: #FFFFFF;
+    border: 2px solid var(--verde-natal);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(15,23,42,.1);
+  }
+  .card-grinch img {
+    width: 100%; height: auto; aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #F1F5F9;
+  }
+  .balao-grinch {
+    position: relative;
+    padding: 18px 20px;
+    background: #F0FDF4;
+    border: 2px solid rgba(0,128,0,.35);
+    border-radius: 16px;
+  }
+  .balao-grinch::before { /* ponta do balão apontando para o GIF */
+    content: ""; position: absolute; left: -11px; top: 38px;
+    width: 18px; height: 18px;
+    background: #F0FDF4;
+    border-left: 2px solid rgba(0,128,0,.35);
+    border-bottom: 2px solid rgba(0,128,0,.35);
+    transform: rotate(45deg);
+  }
+  .fala-grinch {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.02rem, 1.8vw, 1.2rem);
+    font-style: italic;
+    line-height: 1.55;
+    color: var(--chumbo);
+  }
+  .fala-autor { margin-top: 8px; font-size: .85rem; font-weight: 700; color: var(--verde-natal); }
+  .btn-fala {
+    margin-top: 12px;
+    padding: 7px 14px;
+    font-size: .85rem; font-weight: 700;
+    color: var(--verde-natal);
+    background: #FFFFFF;
+    border: 1px solid rgba(0,128,0,.5);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s ease;
+  }
+  .btn-fala:hover { background: #DCFCE7; }
+  .btn-fala:focus-visible { outline: 2px solid var(--dourado-natal); outline-offset: 2px; }
+  .dica-fala { min-height: 1em; margin-top: 6px; font-size: .8rem; color: #92400E; }
+
+  /* Painel consolidado */
+  .titulo-painel {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+    color: var(--verde-natal);
+  }
+  .titulo-painel::after {
+    content: ""; display: block;
+    width: 70px; height: 3px; margin: 8px auto 0;
+    background: linear-gradient(90deg, var(--vermelho-natal), var(--dourado-natal), var(--verde-natal));
+    border-radius: 3px;
+  }
+  .painel-final {
+    width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    margin-top: -8px;
+    text-align: left;
+  }
+  .coluna-final {
+    padding: 20px 24px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 5px solid var(--verde-natal);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15,23,42,.08);
+  }
+  .coluna-final.byte { border-top-color: var(--vermelho-natal); }
+  .coluna-final h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem; color: var(--verde-natal);
+    padding-bottom: 10px; margin-bottom: 12px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .coluna-final.byte h3 { color: var(--vermelho-natal); }
+  .coluna-final ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .coluna-final li { line-height: 1.55; padding-left: 26px; position: relative; color: var(--chumbo); }
+  .coluna-final li::before { content: "✔"; position: absolute; left: 0; color: var(--verde-natal); font-weight: 900; }
+  .coluna-final.byte li::before { color: var(--vermelho-natal); }
+  .coluna-final strong { color: #0F172A; }
+
+  /* Rodapé */
+  .final-rodape { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 720px; }
+  .final-rodape p { font-style: italic; line-height: 1.5; color: #334155; }
+  .btn-jogar {
+    padding: 8px 18px;
+    font-size: .9rem; font-weight: 700;
+    color: var(--vermelho-natal);
+    background: #FFFFFF;
+    border: 1px solid rgba(211,47,47,.55);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s ease;
+  }
+  .btn-jogar:hover { background: #FEF2F2; }
+  .btn-jogar:focus-visible { outline: 2px solid var(--dourado-natal); outline-offset: 2px; }
+
+  /* ---------- Tela 3 e 4 em telas pequenas ---------- */
+  @media (max-width: 860px) {
+    .hud { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "esq dir" "centro centro"; gap: 6px 10px; padding: 8px 12px 18px; }
+    .hud-esq { grid-area: esq; font-size: .8rem; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+    .hud-sep { display: none; }
+    .hud-dir { grid-area: dir; }
+    .hud-centro { grid-area: centro; justify-self: center; }
+    .hud-dir { flex-wrap: nowrap; gap: 6px; }
+    .btn-hud { padding: 6px 10px; font-size: .8rem; white-space: nowrap; }
+    .toast-dica { top: 112px; }
+    .painel-final { grid-template-columns: 1fr; }
+    .card-grinch { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .card-grinch img { width: min(220px, 70%); }
+    .balao-grinch::before { left: 50%; top: -11px; margin-left: -9px; transform: rotate(135deg); }
+    .final-adorno { width: 74px; top: 34px; }
+    .final-conteudo { padding: 70px 16px 36px; }
+  }
+
+  /* Janelas baixas (notebooks): compacta mais para o botão caber em 100vh */
+  @media (max-height: 760px) and (min-width: 761px) {
+    .tela-alerta { gap: 10px; padding-top: 10px; padding-bottom: 14px; }
+    .emblema-alerta { padding: 6px 16px; }
+    .texto-alerta h2 { font-size: clamp(1.4rem, 2.8vw, 1.9rem); margin-bottom: 8px; }
+    .texto-alerta p { font-size: .95rem; line-height: 1.45; margin-bottom: 7px; }
+    .btn-missao { padding: 12px 26px; font-size: 1.1rem; }
+  }
+
+  @media (max-width: 760px) {
+    .card-alerta { grid-template-columns: 1fr; text-align: center; }
+    .moldura-vilao { width: min(200px, 55vw, 28vh); margin: 0 auto; }
+    .texto-alerta p { text-align: left; }
+    .emblema-alerta { font-size: .68rem; letter-spacing: .08em; }
+  }
+
+  @media (max-width: 760px) {
+    main { flex-direction: column; padding: 96px 16px 48px; gap: 20px; }
+    .btn-som { top: 16px; right: 16px; max-width: calc(100vw - 32px); font-size: .85rem; padding: 8px 12px; }
+    .card { padding: 24px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lampada, .arvore::before, .spinner-estrela,
+    .tela-video,
+    .tela-alerta, .emblema-alerta { animation: none; }
+    .brilho-alerta { animation: none; box-shadow: inset 0 0 90px 20px rgba(211,47,47,.45); }
+    .texto-alerta p { animation: none; opacity: 1; }
+    .cronometro.urgente, .modal-jogo[open], .tela-final, .icone-relogio, .sacode, .luz-final { animation: none; }
+    .final-neve { display: none; }
+    .objeto.resolvido, .objeto.resolvido::after { animation: none; }
+    .objeto.dica-alvo::before { animation: none; opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Música de fundo -->
+  <audio id="musica-fundo" src="musica-natal.mp3" loop autoplay preload="auto"></audio>
+
+  <!-- Neve -->
+  <canvas id="neve" aria-hidden="true"></canvas>
+
+  <!-- Varal de luzes -->
+  <div class="varal" id="varal" aria-hidden="true">
+    <svg class="fio" preserveAspectRatio="none" viewBox="0 0 100 70">
+      <path id="fio-path" d="" fill="none" stroke="#1f3d1f" stroke-width="0.35" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+
+  <!-- Botão de som -->
+  <button type="button" class="btn-som" id="btn-som" aria-pressed="false">🔊 Ativar Efeito Sonoro / Música</button>
+
+  <main id="tela1">
+    <!-- Árvore de Natal -->
+    <div class="arvore">
+      <img src="arvore-natal.gif" alt="Árvore de Natal" id="img-arvore">
+    </div>
+
+    <!-- Card central -->
+    <section class="card" aria-labelledby="titulo">
+      <div class="estrela-topo" aria-hidden="true">★★★</div>
+      <h1 id="titulo">Retrospectiva 2026</h1>
+      <div class="divisor" aria-hidden="true"></div>
+      <p class="assinatura">Time Gestão de Conhecimento</p>
+
+      <form id="form-entrada" novalidate autocomplete="off">
+        <label class="sr-only" for="nome">Digite seu nome para entrar</label>
+        <input type="text" id="nome" name="nome" placeholder="Digite seu nome para entrar"
+               maxlength="40" spellcheck="false">
+        <p class="erro" id="erro" role="alert" aria-live="polite"></p>
+        <button type="submit" class="btn-comecar" id="btn-comecar">🎄 Começar</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ===================== TELA 2 · Transmissão em vídeo ===================== -->
+  <section class="tela-video" id="tela2" aria-labelledby="titulo-tela2" hidden>
+    <h2 id="titulo-tela2" class="sr-only" tabindex="-1">Transmissão de abertura da Retrospectiva 2026</h2>
+
+    <video id="video-abertura" src="video-abertura.mp4" playsinline preload="metadata"></video>
+    <p class="aviso-video" id="aviso-video" role="status" hidden></p>
+  </section>
+
+  <!-- ===================== TELA 2B · Alerta e Narração ===================== -->
+  <div class="brilho-alerta" id="brilho-alerta" aria-hidden="true" hidden></div>
+
+  <section class="tela-alerta" id="tela2b" aria-labelledby="titulo-alerta" hidden>
+    <div class="emblema-alerta" role="status">🚨 TRANSMISSÃO INTERCEPTADA • ALERTA CRÍTICO</div>
+
+    <article class="card-alerta">
+      <div class="moldura-vilao" id="moldura-vilao">
+        <img src="grinch-alerta.gif" alt="O Grinch" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">
+      </div>
+
+      <div class="texto-alerta" id="texto-alerta">
+        <h2 id="titulo-alerta" tabindex="-1">O Grinch Roubou a Retrospectiva 2026!</h2>
+        <p>Não foi apenas uma falha na transmissão... O Grinch sabotou o evento e sequestrou os arquivos da <strong>Retrospectiva 2026 do Time de Gestão de Conhecimento</strong>!</p>
+        <p>Os registros dos nossos dois grandes projetos — <strong>Documentation as Code</strong> e <strong>Matera Byte</strong> — foram espalhados e trancados dentro da caverna dele.</p>
+        <p><strong>Agente, a missão é sua!</strong> Você terá <strong>2 minutos</strong> para explorar a caverna, resolver os enigmas e recuperar os <strong>8 arquivos perdidos</strong> antes que seja tarde demais.</p>
+
+        <button type="button" class="btn-narracao" id="btn-narracao">🔊 Ouvir Narração Novamente</button>
+        <div class="dica-narracao" id="dica-narracao" aria-live="polite"></div>
+      </div>
+    </article>
+
+    <button type="button" class="btn-missao" id="btn-missao">🔦 Invadir a Caverna (Iniciar Missão)</button>
+
+    <!-- Narração do alerta (somente o arquivo de áudio gravado, sem voz sintetizada) -->
+    <audio id="audio-narracao" src="narracao-alerta.ogg" preload="auto"></audio>
+  </section>
+
+  <!-- Cantoneiras -->
+  <svg class="cantoneira esq" viewBox="0 0 240 200" aria-hidden="true">
+    <!-- ramos de pinheiro -->
+    <g stroke="#0b3d0b" stroke-width="3" stroke-linecap="round">
+      <path d="M0 200 L150 110" stroke="#5a3a1a" stroke-width="5"/>
+      <path d="M0 200 L120 60"  stroke="#5a3a1a" stroke-width="4"/>
+      <g stroke="#0f5c0f">
+        <path d="M30 182 l-10 -22 M30 182 l22 -6"/><path d="M60 165 l-10 -22 M60 165 l22 -6"/>
+        <path d="M90 148 l-10 -22 M90 148 l22 -6"/><path d="M120 131 l-10 -22 M120 131 l22 -6"/>
+        <path d="M25 171 l-18 -12 M25 171 l4 -22"/><path d="M50 142 l-18 -12 M50 142 l4 -22"/>
+        <path d="M75 113 l-18 -12 M75 113 l4 -22"/><path d="M100 84 l-18 -12 M100 84 l4 -22"/>
+      </g>
+    </g>
+    <!-- bengalas doces -->
+    <g transform="translate(150 196) rotate(-20)">
+      <path d="M0 0 V-70 a16 16 0 0 1 32 0 v8" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+      <path d="M0 0 V-70 a16 16 0 0 1 32 0 v8" fill="none" stroke="#D32F2F" stroke-width="9" stroke-linecap="round" stroke-dasharray="7 7"/>
+    </g>
+    <g transform="translate(185 200) rotate(10) scale(.75)">
+      <path d="M0 0 V-70 a16 16 0 0 1 32 0 v8" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+      <path d="M0 0 V-70 a16 16 0 0 1 32 0 v8" fill="none" stroke="#D32F2F" stroke-width="9" stroke-linecap="round" stroke-dasharray="7 7"/>
+    </g>
+    <!-- bolas -->
+    <circle cx="112" cy="150" r="11" fill="#D32F2F" stroke="#FFD700" stroke-width="2"/>
+    <circle cx="70"  cy="122" r="8"  fill="#FFD700"/>
+    <!-- estrelas douradas -->
+    <g fill="#FFD700">
+      <path d="M30 80 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z"/>
+      <path d="M200 120 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z"/>
+      <path d="M150 40 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z"/>
+    </g>
+  </svg>
+  <!-- preenchida via JS com cópia espelhada da cantoneira esquerda -->
+  <svg class="cantoneira dir" viewBox="0 0 240 200" aria-hidden="true"></svg>
+
+  <!-- ===================== TELA 3 · Caverna do Grinch ===================== -->
+  <section class="tela-caverna" id="tela3" aria-label="Caverna do Grinch" hidden>
+    <!-- Trilha de suspense da fase (inicia no botão do briefing) -->
+    <audio id="musica-caverna" src="musica-caverna.mp3" loop preload="auto"></audio>
+
+    <!-- HUD de missão (translúcido, sobre o cenário) -->
+    <header class="hud">
+      <div class="hud-esq">
+        <span class="hud-agente">🕵️ Agente: <strong id="hud-nome"></strong></span>
+        <span class="hud-sep" aria-hidden="true">|</span>
+        <span class="hud-arquivos">📁 Arquivos: <strong id="hud-contador">0/8</strong></span>
+      </div>
+      <div class="hud-centro">
+        <div class="cronometro" id="cronometro" role="timer" aria-label="Tempo restante">⏱️ <span id="tempo">02:00</span></div>
+      </div>
+      <div class="hud-dir">
+        <button type="button" class="btn-hud" id="btn-dica">💡 Dica</button>
+        <button type="button" class="btn-hud" id="btn-som-jogo" aria-pressed="true">🔊 Som</button>
+      </div>
+    </header>
+
+    <div class="toast-dica" id="toast-dica" role="status" aria-live="polite" hidden></div>
+
+    <!-- Cenário: imagem fullscreen + 8 áreas ocultas (posições em HOTSPOTS, no script) -->
+    <div class="cena" id="cena">
+      <div class="palco" id="palco" tabindex="-1" role="group" aria-label="Caverna: procure os 8 objetos escondidos">
+        <img class="cenario-img" id="cenario-img" src="caverna-grinch.jpg" alt="" draggable="false" decoding="async">
+        <p class="aviso-sem-imagem" id="aviso-sem-imagem" hidden>Cenário indisponível no momento.</p>
+
+        <button type="button" class="objeto" data-id="1" aria-label="Lareira de pedra com as meias Dev, QA e Ops"></button>
+        <button type="button" class="objeto" data-id="2" aria-label="Quadro-negro de giz na parede de pedra"></button>
+        <button type="button" class="objeto" data-id="3" aria-label="Emaranhado de cabos coloridos no chão"></button>
+        <button type="button" class="objeto" data-id="4" aria-label="Saco de presentes com cadeado"></button>
+        <button type="button" class="objeto" data-id="5" aria-label="Megafone vermelho preso no bloco de gelo"></button>
+        <button type="button" class="objeto" data-id="6" aria-label="Caixa de som vintage na prateleira"></button>
+        <button type="button" class="objeto" data-id="7" aria-label="Cofre de ferro ao lado da mini-árvore torta"></button>
+        <button type="button" class="objeto" data-id="8" aria-label="Pequeno trenó com presentes no caminho ao fundo"></button>
+      </div>
+    </div>
+
+    <!-- Briefing da missão -->
+    <dialog class="modal-jogo modal-briefing" id="briefing" aria-labelledby="briefing-titulo">
+      <!-- Narração do briefing (somente o arquivo de áudio, sem voz sintetizada) -->
+      <audio id="audio-briefing-missao" src="briefing-missao.ogg" preload="auto"></audio>
+      <div class="modal-conteudo">
+        <p class="modal-tag">📡 CANAL SEGURO • CAVERNA DO GRINCH</p>
+        <h2 id="briefing-titulo">🎯 Briefing da Missão</h2>
+        <p class="briefing-sub">Agente, o cronômetro está pausado em <strong>02:00</strong>. Leia com atenção:</p>
+        <ul class="briefing-topicos">
+          <li><span class="ico" aria-hidden="true">🔍</span><div><strong>Explore a caverna:</strong> Clique nos <strong>8 objetos brilhantes</strong> espalhados pelo cenário (4 à esquerda sobre <em>Documentation as Code</em> e 4 à direita sobre <em>Matera Byte</em>).</div></li>
+          <li><span class="ico" aria-hidden="true">🧩</span><div><strong>Destrave os arquivos:</strong> Cada objeto tem um micro-desafio rápido de <strong>5 segundos</strong> para liberar um registro secreto.</div></li>
+          <li><span class="ico" aria-hidden="true">⏱️</span><div><strong>Vença o relógio:</strong> Recupere todos os <strong>8 arquivos</strong> antes que o tempo de <strong>2 minutos</strong> acabe!</div></li>
+        </ul>
+        <div class="briefing-acoes">
+          <button type="button" class="btn-narracao" id="btn-ouvir-briefing">🔊 Ouvir Briefing Novamente</button>
+          <p class="dica-narracao" id="dica-briefing" aria-live="polite"></p>
+          <button type="button" class="btn-missao" id="btn-iniciar-cronometro">🚀 Entendi, Iniciar Cronômetro!</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Modal dos objetos (Etapa A + Etapa B) -->
+    <dialog class="modal-jogo" id="modal-objeto" aria-labelledby="modal-titulo">
+      <div class="modal-conteudo">
+        <div class="modal-cabecalho">
+          <span class="modal-tag" id="modal-ala"></span>
+          <button type="button" class="btn-fechar" id="btn-fechar-modal" aria-label="Fechar">✖</button>
+        </div>
+        <h2 id="modal-titulo"></h2>
+
+        <div id="etapa-a">
+          <p class="etapa-rotulo">Etapa A · Micro-desafio</p>
+          <p class="instrucao" id="instrucao"></p>
+          <div class="area-desafio" id="area-desafio"></div>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+        </div>
+
+        <div id="etapa-b" hidden>
+          <p class="selo-arquivo" id="selo-arquivo"></p>
+          <h3 id="arquivo-titulo"></h3>
+          <div class="arquivo-corpo" id="arquivo-corpo"></div>
+          <button type="button" class="btn-missao" id="btn-continuar">Continuar Explorando</button>
+        </div>
+      </div>
+    </dialog>
+  </section>
+
+  <!-- Ilustração do bloco de gelo (desafio 5) — clonada via JS -->
+  <template id="tpl-gelo">
+    <button type="button" class="bloco-gelo" aria-label="Bloco de gelo: clique para quebrar">
+      <svg viewBox="0 0 160 150" aria-hidden="true">
+        <path d="M44 70L104 46V114L44 90Z" fill="#D32F2F"/>
+        <ellipse cx="104" cy="80" rx="9" ry="36" fill="#b71c1c"/>
+        <rect x="28" y="68" width="18" height="24" rx="3" fill="#9e9e9e"/>
+        <rect x="6" y="6" width="148" height="138" rx="14" fill="rgba(170,225,255,.55)" stroke="#e1f5fe" stroke-width="3"/>
+        <path d="M20 30L48 16M22 52L64 24M112 132L140 110" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+        <g fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round">
+          <path class="trinca trinca-1" d="M80 8L72 40L88 58L76 84"/>
+          <path class="trinca trinca-2" d="M152 70L120 76L108 96L124 120L114 142M8 96L40 92L52 112"/>
+          <path class="trinca trinca-3" d="M76 84L60 110L70 142M76 84L104 100M40 92L30 60L8 52M120 76L140 40L150 8"/>
+        </g>
+      </svg>
+    </button>
+  </template>
+
+  <!-- ===================== TELA 4 · Natal Salvo ===================== -->
+  <section class="tela-final" id="tela4" aria-labelledby="titulo-final" hidden>
+    <!-- Fala final do Grinch (somente o arquivo de áudio, sem voz sintetizada) -->
+    <audio id="audio-narracao-final" src="narracao-final.ogg" preload="auto"></audio>
+
+    <div class="final-luzes" id="final-luzes" aria-hidden="true"></div>
+    <div class="final-neve" id="final-neve" aria-hidden="true"></div>
+
+    <!-- Azevinho + bolinhas (canto esquerdo; o direito é espelhado) -->
+    <svg class="final-adorno esq" viewBox="0 0 170 150" aria-hidden="true">
+      <path d="M40 92V122M78 82V138M116 86V112" stroke="#B45309" stroke-width="1.5"/>
+      <circle cx="40" cy="128" r="11" fill="#D32F2F"/><circle cx="36" cy="124" r="3" fill="#fff" opacity=".7"/>
+      <circle cx="78" cy="146" r="9" fill="#008000"/><circle cx="75" cy="142" r="2.5" fill="#fff" opacity=".7"/>
+      <circle cx="116" cy="119" r="8" fill="#D97706"/><circle cx="113" cy="116" r="2.3" fill="#fff" opacity=".7"/>
+      <path d="M8 58C24 30 54 24 74 40 62 44 66 52 56 56 50 50 40 60 32 56 28 64 18 60 8 58Z" fill="#008000"/>
+      <path d="M8 58C30 50 52 46 74 40" stroke="#065F06" stroke-width="2" fill="none"/>
+      <path d="M140 46C120 22 92 22 76 42 88 44 86 54 96 56 100 48 112 58 118 52 124 60 132 54 140 46Z" fill="#0A7A0A"/>
+      <path d="M140 46C118 44 96 42 76 42" stroke="#065F06" stroke-width="2" fill="none"/>
+      <path d="M62 78C60 52 70 34 86 28 84 40 92 42 88 52 80 50 82 62 76 64 80 70 70 74 62 78Z" fill="#065F06"/>
+      <circle cx="74" cy="46" r="7" fill="#D32F2F"/><circle cx="86" cy="50" r="6.5" fill="#B71C1C"/><circle cx="78" cy="57" r="6" fill="#D32F2F"/>
+      <circle cx="72" cy="44" r="2" fill="#fff" opacity=".8"/>
+    </svg>
+    <svg class="final-adorno dir" viewBox="0 0 170 150" aria-hidden="true"></svg> <!-- preenchido via JS (cópia do esquerdo) -->
+
+    <div class="final-conteudo">
+      <header class="final-topo">
+        <p class="selo-vitoria">🏆 MISSÃO CUMPRIDA • NATAL SALVO!</p>
+        <h2 id="titulo-final" tabindex="-1">Parabéns, Agente <span id="nome-final"></span>! Você derrotou o Grinch e recuperou a Retrospectiva 2026!</h2>
+        <p class="badge-desempenho" id="badge-desempenho"></p>
+      </header>
+
+      <article class="card-grinch" aria-label="Rendição do Grinch">
+        <img src="grinch-final.gif" alt="Grinch Rendido" width="500" height="500">
+        <div class="balao-grinch">
+          <blockquote class="fala-grinch" id="fala-grinch">“Ok, ok, vocês venceram! Com uma documentação tão organizada e pílulas de conhecimento tão rápidas, nem eu consigo bagunçar esse time. Feliz Natal, Gestão do Conhecimento!”</blockquote>
+          <p class="fala-autor">— O Grinch, oficialmente rendido</p>
+          <button type="button" class="btn-fala" id="btn-fala-grinch">🔊 Ouvir Fala do Grinch Novamente</button>
+          <p class="dica-fala" id="dica-fala" aria-live="polite"></p>
+        </div>
+      </article>
+
+      <h3 class="titulo-painel">Os 2 Grandes Projetos Salvos em 2026</h3>
+      <div class="painel-final">
+        <article class="coluna-final dac">
+          <h3>💻 Documentation as Code (DaC)</h3>
+          <ul>
+            <li><strong>Mesmo ciclo do código:</strong> Documentação técnica escrita em <strong>AsciiDoc</strong> no mesmo repositório/branch, revisada via <strong>Pull Request</strong> e publicada automaticamente (HTML e PDF) via <strong>CI/CD</strong>.</li>
+            <li><strong>Diagramas como código:</strong> Escritos em <strong>PlantUML</strong> no Git (sem Draw.io/Gliffy), cobrindo <strong>até a Camada 3 do C4-Model</strong>.</li>
+            <li><strong>Governança sem duplicação:</strong> <strong>Confluence</strong> para visão macro corporativa e <strong>GitHub</strong> para profundidade técnica.</li>
+            <li><strong>Foco nos públicos:</strong> Entregáveis sob medida para <strong>Dev</strong>, <strong>QA</strong> e <strong>Ops</strong>.</li>
+          </ul>
+        </article>
+        <article class="coluna-final byte">
+          <h3>⚡ Matera Byte</h3>
+          <ul>
+            <li><strong>Pílulas estilo rede social:</strong> Microlearning rápido, leve e proativo sobre os produtos Matera via <strong>Matera Academy</strong> e <strong>Newsletter</strong>.</li>
+            <li><strong>Multimídia &amp; UDL:</strong> Combinação de <strong>vídeo, áudio e texto</strong> guiada pelo <strong>Desenho Universal para Aprendizagem (UDL)</strong> para reduzir esforço cognitivo.</li>
+            <li><strong>Meta &amp; Impacto:</strong> <strong>&gt;85% de taxa de utilização</strong> no piloto interno, consolidando a Academy como 1º hub de consulta e reduzindo chamados.</li>
+            <li><strong>Validação na ponta:</strong> Aplicado com clientes em agendas de <strong>Transition to Sustain</strong> e nos <strong>Release Notes</strong>.</li>
+          </ul>
+        </article>
+      </div>
+
+      <footer class="final-rodape">
+        <p>Agora que a Retrospectiva 2026 está a salvo, volte para a sala principal e compartilhe seu tempo com o time!</p>
+        <button type="button" class="btn-jogar" id="btn-jogar-novamente">🔄 Jogar Novamente</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Aviso de tempo esgotado -->
+  <div class="transicao" id="aviso-tempo" role="alert">
+    <div class="icone-relogio" aria-hidden="true">⏰</div>
+    <p>O tempo acabou, mas as mediadoras invadiram o cofre e liberaram os arquivos restantes para você!</p>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* =========================================================
+     Cantoneira direita = cópia espelhada da esquerda
+     ========================================================= */
+  const esq = document.querySelector(".cantoneira.esq");
+  const dir = document.querySelector(".cantoneira.dir");
+  dir.replaceChildren(...Array.from(esq.childNodes, n => n.cloneNode(true)));
+
+  /* =========================================================
+     Árvore: se o GIF não existir, usa uma árvore SVG embutida
+     ========================================================= */
+  const imgArvore = document.getElementById("img-arvore");
+  imgArvore.addEventListener("error", () => {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 200 260");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Árvore de Natal");
+    const partes = [
+      ["rect",    { x: 88, y: 220, width: 24, height: 30, fill: "#6b3e1a" }],
+      ["polygon", { points: "100,60 30,150 170,150", fill: "#0b5e0b", stroke: "#FFD700", "stroke-width": 2 }],
+      ["polygon", { points: "100,95 20,195 180,195", fill: "#0a6b0a", stroke: "#FFD700", "stroke-width": 2 }],
+      ["polygon", { points: "100,130 10,230 190,230", fill: "#0c770c", stroke: "#FFD700", "stroke-width": 2 }],
+      ["path",    { d: "M100 22 l8 17 19 2 -14 13 4 19 -17 -10 -17 10 4 -19 -14 -13 19 -2z", fill: "#FFD700" }],
+      ["circle",  { cx: 80,  cy: 135, r: 7, fill: "#D32F2F" }],
+      ["circle",  { cx: 125, cy: 170, r: 7, fill: "#3fa9ff" }],
+      ["circle",  { cx: 70,  cy: 200, r: 7, fill: "#FFD700" }],
+      ["circle",  { cx: 140, cy: 212, r: 7, fill: "#D32F2F" }],
+      ["circle",  { cx: 110, cy: 110, r: 6, fill: "#ffffff" }],
+    ];
+    for (const [tag, attrs] of partes) {
+      const el = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      svg.appendChild(el);
+    }
+    imgArvore.replaceWith(svg);
+  }, { once: true });
+
+  /* =========================================================
+     Varal de luzes
+     ========================================================= */
+  const varal = document.getElementById("varal");
+  const fioPath = document.getElementById("fio-path");
+
+  function montarVaral() {
+    varal.querySelectorAll(".lampada").forEach(l => l.remove());
+    const largura = window.innerWidth;
+    const espacamento = largura < 600 ? 38 : 48;
+    const qtd = Math.max(8, Math.floor(largura / espacamento));
+    const curvas = Math.max(3, Math.round(largura / 320));
+
+    // Fio em "guirlandas" (catenárias simples) – coordenadas do viewBox 0..100
+    let d = "M0 14";
+    for (let i = 0; i < curvas; i++) {
+      const x0 = (i / curvas) * 100, x1 = ((i + 1) / curvas) * 100;
+      d += ` Q${(x0 + x1) / 2} 52 ${x1} 14`;
+    }
+    fioPath.setAttribute("d", d);
+
+    // Posição Y no fio para um X (0..1), aproximação da curva quadrática
+    const yNoFio = t => {
+      const seg = t * curvas, local = seg - Math.floor(seg);
+      const y = (1 - local) * (1 - local) * 14 + 2 * (1 - local) * local * 52 + local * local * 14;
+      return (y / 70) * 70; // altura do varal = 70px
+    };
+
+    for (let i = 0; i < qtd; i++) {
+      const t = (i + 0.5) / qtd;
+      const l = document.createElement("span");
+      l.className = `lampada c${i % 4}${i % 2 ? " alt" : ""}`;
+      l.style.left = `${t * largura - 7}px`;
+      l.style.top = `${yNoFio(t) + 4}px`;
+      l.style.animationDuration = `${1.2 + (i % 3) * 0.35}s`;
+      varal.appendChild(l);
+    }
+  }
+
+  /* =========================================================
+     Neve (Canvas)
+     ========================================================= */
+  const canvas = document.getElementById("neve");
+  const ctx = canvas.getContext("2d");
+  let flocos = [];
+  let dpr = 1;
+
+  function criarFloco(inicio) {
+    return {
+      x: Math.random() * window.innerWidth,
+      y: inicio ? Math.random() * window.innerHeight : -10,
+      r: 1 + Math.random() * 3,
+      vy: 0.3 + Math.random() * 1.0,
+      vx: -0.3 + Math.random() * 0.6,
+      fase: Math.random() * Math.PI * 2,
+      a: 0.5 + Math.random() * 0.5,
+    };
+  }
+
+  function redimensionarCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const alvo = Math.round((window.innerWidth * window.innerHeight) / (reduzirMovimento ? 25000 : 9000));
+    flocos = Array.from({ length: Math.min(alvo, 260) }, () => criarFloco(true));
+  }
+
+  function animarNeve() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (const f of flocos) {
+      f.fase += 0.01;
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.fase) * 0.3;
+      if (f.y > window.innerHeight + 10 || f.x < -10 || f.x > window.innerWidth + 10) {
+        Object.assign(f, criarFloco(false));
+      }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${f.a})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(animarNeve);
+  }
+
+  let timerResize;
+  window.addEventListener("resize", () => {
+    clearTimeout(timerResize);
+    timerResize = setTimeout(() => { montarVaral(); redimensionarCanvas(); }, 150);
+  });
+
+  montarVaral();
+  redimensionarCanvas();
+  requestAnimationFrame(animarNeve);
+
+  /* =========================================================
+     Áudio: música de fundo + efeito de sino (Web Audio API)
+     ========================================================= */
+  const musica = document.getElementById("musica-fundo");
+  const btnSom = document.getElementById("btn-som");
+  musica.volume = 0.5;
+
+  // somAtivo = intenção do usuário (começa "ligado" para tentar o autoplay)
+  let somAtivo = true;
+  let audioCtx = null;
+
+  function atualizarBotaoSom() {
+    const tocando = somAtivo && !musica.paused;
+    btnSom.textContent = tocando ? "🔇 Mutar Som" : "🔊 Ativar Efeito Sonoro / Música";
+    btnSom.setAttribute("aria-pressed", String(tocando));
+  }
+
+  // Vira true ao sair da Tela 1: impede que a música volte e se misture ao vídeo
+  let musicaEncerrada = false;
+
+  function tentarTocar() {
+    if (!somAtivo || musicaEncerrada) return Promise.resolve(false);
+    musica.muted = false;
+    return musica.play()
+      .then(() => { atualizarBotaoSom(); return true; })
+      .catch(() => { atualizarBotaoSom(); return false; }); // bloqueado ou arquivo ausente
+  }
+
+  function garantirAudioCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  // Sino/brilho: parciais senoidais com decaimento exponencial
+  function tocarSino(intensidade = 1) {
+    if (!somAtivo) return;
+    const ac = garantirAudioCtx();
+    if (!ac || ac.state !== "running") return;
+    const agora = ac.currentTime;
+    const mestre = ac.createGain();
+    mestre.gain.value = 0.18 * intensidade;
+    mestre.connect(ac.destination);
+
+    const notas = intensidade >= 1 ? [1318.5, 1760, 2093] : [1760]; // E6, A6, C7
+    notas.forEach((freq, i) => {
+      const inicio = agora + i * 0.07;
+      [1, 2.76, 5.4].forEach((mult, j) => {
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq * mult;
+        const vol = j === 0 ? 1 : 0.35 / j;
+        g.gain.setValueAtTime(0.0001, inicio);
+        g.gain.exponentialRampToValueAtTime(vol, inicio + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, inicio + (j === 0 ? 1.4 : 0.6));
+        osc.connect(g).connect(mestre);
+        osc.start(inicio);
+        osc.stop(inicio + 1.5);
+      });
+    });
+  }
+
+  // 1) Tenta tocar ao carregar
+  tentarTocar().then(ok => {
+    if (ok) return;
+    // 2) Bloqueado: libera no primeiro clique/tecla em qualquer lugar da página
+    const liberar = (ev) => {
+      if (ev.target === btnSom) return; // o botão de som cuida de si mesmo
+      garantirAudioCtx();
+      tentarTocar();
+      document.removeEventListener("pointerdown", liberar, true);
+      document.removeEventListener("keydown", liberar, true);
+    };
+    document.addEventListener("pointerdown", liberar, true);
+    document.addEventListener("keydown", liberar, true);
+  });
+
+  btnSom.addEventListener("click", () => {
+    garantirAudioCtx();
+    if (somAtivo && !musica.paused) {
+      somAtivo = false;
+      musica.pause();
+      atualizarBotaoSom();
+    } else {
+      somAtivo = true;
+      tentarTocar().then(() => tocarSino(0.6));
+    }
+  });
+
+  musica.addEventListener("play", atualizarBotaoSom);
+  musica.addEventListener("pause", atualizarBotaoSom);
+  atualizarBotaoSom();
+
+  /* =========================================================
+     Entrada do nome + botão Começar
+     ========================================================= */
+  const form = document.getElementById("form-entrada");
+  const inputNome = document.getElementById("nome");
+  const erro = document.getElementById("erro");
+  const btnComecar = document.getElementById("btn-comecar");
+
+  let ultimoHover = 0;
+  btnComecar.addEventListener("pointerenter", () => {
+    const t = performance.now();
+    if (t - ultimoHover < 400) return; // evita som repetido
+    ultimoHover = t;
+    tocarSino(0.45);
+  });
+
+  // Normaliza o nome: remove caracteres de controle, espaços extras e limita tamanho.
+  // O nome só é exibido via textContent (nunca innerHTML), então não há risco de XSS.
+  function sanitizarNome(valor) {
+    return String(valor)
+      .normalize("NFC")
+      .replace(new RegExp("[\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E]", "g"), "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 40);
+  }
+
+  let nomeJogador = "";
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const nome = sanitizarNome(inputNome.value);
+
+    if (!nome) {
+      erro.textContent = "Digite seu nome para entrar 🎅";
+      inputNome.focus();
+      return;
+    }
+    erro.textContent = "";
+    btnComecar.disabled = true;
+
+    nomeJogador = nome;
+    try { sessionStorage.setItem("retro2026_nome", nome); } catch (_) { /* armazenamento indisponível */ }
+
+    garantirAudioCtx(); // desbloqueia o Web Audio agora (gesto do usuário) p/ a sirene da Tela 2B
+
+    // A Tela 2 abre de forma síncrona, ainda dentro do clique do usuário,
+    // para o navegador liberar o autoplay do vídeo COM som.
+    abrirTela2();
+  });
+
+  /* =========================================================
+     TELA 2 · Transmissão em vídeo
+     ========================================================= */
+  const tela1 = document.getElementById("tela1");
+  const tela2 = document.getElementById("tela2");
+  const tituloTela2 = document.getElementById("titulo-tela2");
+  const video = document.getElementById("video-abertura");
+  const avisoVideo = document.getElementById("aviso-video");
+
+  function encerrarMusicaFundo() {
+    musicaEncerrada = true;
+    musica.pause();
+    musica.currentTime = 0;
+    musica.removeAttribute("autoplay");
+  }
+
+  function mostrarAvisoVideo(texto) {
+    avisoVideo.textContent = texto; // textContent: sem interpretação de HTML
+    avisoVideo.hidden = false;
+  }
+
+  function abrirTela2() {
+    // 1) Silencia e zera a música da Tela 1
+    encerrarMusicaFundo();
+
+    // 2) Troca de tela
+    tela1.hidden = true;
+    btnSom.hidden = true;
+    document.body.classList.add("modo-video");
+    tela2.hidden = false;
+    tituloTela2.focus({ preventScroll: true });
+
+    document.dispatchEvent(new CustomEvent("retrospectiva:tela2", { detail: { nome: nomeJogador } }));
+
+    // 3) Autoplay com som (permitido pelo gesto do clique em "Começar")
+    if (video.error) { falhaVideo(); return; } // arquivo já falhou durante o carregamento da página
+    video.muted = false;
+    video.volume = 1;
+    const p = video.play();
+    if (p && typeof p.catch === "function") {
+      p.catch((e) => {
+        if (e && e.name === "NotAllowedError") {
+          // Navegador recusou som automático: toca mudo; um toque na tela ativa o áudio
+          video.muted = true;
+          video.play().catch(() => {});
+          tela2.classList.add("mudo");
+          mostrarAvisoTemporario("🔇 Toque na tela para ativar o som.");
+        }
+        // Demais falhas (ex.: arquivo ausente, inclusive se o erro ocorreu antes desta tela)
+        else falhaVideo();
+      });
+    }
+  }
+
+  function mostrarAvisoTemporario(texto) {
+    mostrarAvisoVideo(texto);
+    avisoVideo.style.pointerEvents = "none";
+    avisoVideo.style.background = "linear-gradient(transparent 70%, rgba(0,0,0,.75))";
+    avisoVideo.style.alignItems = "flex-end";
+    setTimeout(() => { avisoVideo.hidden = true; avisoVideo.removeAttribute("style"); }, 5000);
+  }
+
+  // Sem controles nativos: se o som foi bloqueado, um toque na tela ativa o áudio
+  tela2.addEventListener("click", () => {
+    if (!tela2.classList.contains("mudo")) return;
+    tela2.classList.remove("mudo");
+    video.muted = false;
+    video.play().catch(() => {});
+  });
+
+  // Fim do vídeo: Tela 2B entra imediatamente, sem clique
+  video.addEventListener("ended", abrirTela2B);
+
+  // Falha ao carregar: mensagem genérica (sem detalhes técnicos) e avanço automático
+  let falhaVideoTratada = false;
+  function falhaVideo() {
+    if (tela2.hidden || falhaVideoTratada) return;
+    falhaVideoTratada = true;
+    mostrarAvisoVideo("Não foi possível carregar a transmissão agora. Seguindo para a missão… 🎄");
+    setTimeout(() => { if (!tela2.hidden) abrirTela2B(); }, 3000); // só se ainda estiver na Tela 2
+  }
+  video.addEventListener("error", falhaVideo);
+
+  /* =========================================================
+     TELA 2B · Alerta e Narração
+     ========================================================= */
+  const tela2b = document.getElementById("tela2b");
+  const brilhoAlerta = document.getElementById("brilho-alerta");
+  const tituloAlerta = document.getElementById("titulo-alerta");
+  const audioNarracao = document.getElementById("audio-narracao");
+  const btnNarracao = document.getElementById("btn-narracao");
+  const dicaNarracao = document.getElementById("dica-narracao");
+  const btnMissao = document.getElementById("btn-missao");
+
+  let tela2bAtiva = false;
+  let timerNarracao = null;
+  let sireneNos = [];
+
+  /* ---------- Sirene de emergência (Web Audio API) ---------- */
+  function tocarSirene(duracao = 2.2) {
+    const ac = garantirAudioCtx();
+    if (!ac) return;
+    const t0 = ac.currentTime + 0.05;
+    const ganho = ac.createGain();
+    ganho.gain.setValueAtTime(0.0001, t0);
+    ganho.gain.exponentialRampToValueAtTime(0.09, t0 + 0.08);
+    ganho.gain.setValueAtTime(0.09, t0 + duracao - 0.25);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, t0 + duracao);
+    ganho.connect(ac.destination);
+
+    const osc = ac.createOscillator();
+    osc.type = "sawtooth";
+    // "uó-uó": varre 620 Hz ↔ 1150 Hz
+    const ciclo = 0.55;
+    for (let t = 0; t < duracao; t += ciclo) {
+      osc.frequency.setValueAtTime(620, t0 + t);
+      osc.frequency.linearRampToValueAtTime(1150, t0 + t + ciclo / 2);
+      osc.frequency.linearRampToValueAtTime(620, t0 + t + ciclo);
+    }
+    const filtro = ac.createBiquadFilter(); // suaviza o timbre
+    filtro.type = "lowpass";
+    filtro.frequency.value = 2200;
+    osc.connect(filtro).connect(ganho);
+    osc.start(t0);
+    osc.stop(t0 + duracao + 0.05);
+    sireneNos = [osc];
+    osc.onended = () => { sireneNos = []; };
+  }
+
+  function pararSirene() {
+    sireneNos.forEach(n => { try { n.stop(); } catch (_) {} });
+    sireneNos = [];
+  }
+
+  /* ---------- Narração do alerta: exclusivamente narracao-alerta.ogg ---------- */
+  function tocarNarracao() {
+    dicaNarracao.textContent = "";
+    try { audioNarracao.currentTime = 0; } catch (_) { /* metadados ainda não carregados */ }
+    audioNarracao.play().catch((e) => {
+      if (!e || e.name === "AbortError") return; // interrompido (ex.: Invadir a Caverna)
+      dicaNarracao.textContent = e.name === "NotAllowedError"
+        ? "Clique em “Ouvir Narração Novamente” para ativar o áudio."
+        : "Não foi possível reproduzir a narração agora."; // mensagem genérica, sem detalhes técnicos
+    });
+  }
+
+  function pararNarracao() {
+    clearTimeout(timerNarracao);
+    audioNarracao.pause();
+    try { audioNarracao.currentTime = 0; } catch (_) {}
+    pararSirene();
+  }
+
+  function abrirTela2B() {
+    if (tela2bAtiva) return;
+    tela2bAtiva = true;
+
+    video.pause();
+    tela2.hidden = true;
+    tela2.classList.remove("mudo");
+    document.body.classList.remove("modo-video");
+
+    document.body.classList.add("modo-alerta");
+    brilhoAlerta.hidden = false;
+    tela2b.hidden = false;
+    tituloAlerta.focus({ preventScroll: true });
+
+    document.dispatchEvent(new CustomEvent("retrospectiva:tela2b", { detail: { nome: nomeJogador } }));
+
+    // Sirene primeiro, narração logo depois
+    const duracaoSirene = 2.2;
+    tocarSirene(duracaoSirene);
+    timerNarracao = setTimeout(tocarNarracao, duracaoSirene * 1000 + 200);
+  }
+
+  btnNarracao.addEventListener("click", () => {
+    pararNarracao();
+    tocarNarracao();
+  });
+
+  /* =========================================================
+     Botão "Invadir a Caverna" (Tela 2B) → Tela 3
+     ========================================================= */
+  btnMissao.addEventListener("click", () => {
+    if (btnMissao.disabled) return;
+    btnMissao.disabled = true;
+
+    pararNarracao();
+    tela2bAtiva = false;
+
+    abrirTela3();
+  });
+
+  /* =========================================================
+     TELA 3 · Caverna do Grinch — efeitos sonoros (Web Audio API)
+     ========================================================= */
+  let efeitosAtivos = true;
+
+  function acEfeitos() {
+    if (!efeitosAtivos) return null;
+    return garantirAudioCtx();
+  }
+
+  function nota(ac, { f, t = 0, d = 0.3, tipo = "sine", v = 0.15, ate = null }) {
+    const t0 = ac.currentTime + t;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = tipo;
+    o.frequency.setValueAtTime(f, t0);
+    if (ate) o.frequency.exponentialRampToValueAtTime(ate, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g).connect(ac.destination);
+    o.start(t0);
+    o.stop(t0 + d + 0.03);
+  }
+
+  function ruido(ac, { t = 0, d = 0.2, v = 0.2, corte = 2500 }) {
+    const tam = Math.floor(ac.sampleRate * d);
+    const buf = ac.createBuffer(1, tam, ac.sampleRate);
+    const dados = buf.getChannelData(0);
+    for (let i = 0; i < tam; i++) dados[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / tam, 3);
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const filtro = ac.createBiquadFilter();
+    filtro.type = "highpass";
+    filtro.frequency.value = corte;
+    const g = ac.createGain();
+    g.gain.value = v;
+    src.connect(filtro).connect(g).connect(ac.destination);
+    src.start(ac.currentTime + t);
+  }
+
+  const sons = {
+    inicio() {
+      const ac = acEfeitos(); if (!ac) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => nota(ac, { f, t: i * 0.11, d: 0.32, tipo: "triangle", v: 0.18 }));
+      nota(ac, { f: 1046.5, t: 0.46, d: 0.7, tipo: "square", v: 0.05 });
+    },
+    tic(alternado) {
+      const ac = acEfeitos(); if (!ac) return;
+      nota(ac, { f: alternado ? 1500 : 1100, d: 0.05, tipo: "square", v: 0.06 });
+    },
+    clique() {
+      const ac = acEfeitos(); if (!ac) return;
+      nota(ac, { f: 880, d: 0.08, tipo: "triangle", v: 0.1 });
+    },
+    erro() {
+      const ac = acEfeitos(); if (!ac) return;
+      nota(ac, { f: 220, ate: 130, d: 0.3, tipo: "sawtooth", v: 0.08 });
+    },
+    fogo() {
+      const ac = acEfeitos(); if (!ac) return;
+      ruido(ac, { d: 0.45, v: 0.25, corte: 600 });
+    },
+    gelo() {
+      const ac = acEfeitos(); if (!ac) return;
+      ruido(ac, { d: 0.22, v: 0.35, corte: 3000 });
+      nota(ac, { f: 3200, ate: 1400, d: 0.12, tipo: "square", v: 0.03 });
+    },
+    acerto() { // sino de "arquivo recuperado"
+      const ac = acEfeitos(); if (!ac) return;
+      [1318.5, 1760, 2093].forEach((f, i) => {
+        nota(ac, { f, t: i * 0.08, d: 1.2, v: 0.14 });
+        nota(ac, { f: f * 2.76, t: i * 0.08, d: 0.5, v: 0.04 });
+      });
+    },
+    tempoEsgotado() {
+      const ac = acEfeitos(); if (!ac) return;
+      [392, 370, 349.2, 311.1].forEach((f, i) => nota(ac, { f, t: i * 0.3, d: i === 3 ? 0.9 : 0.28, tipo: "triangle", v: 0.16 }));
+    },
+    fanfarra() {
+      const ac = acEfeitos(); if (!ac) return;
+      const melodia = [[392, 0, .16], [523.25, .17, .16], [659.25, .34, .16], [783.99, .51, .42], [659.25, .95, .16], [783.99, 1.12, 1.1]];
+      melodia.forEach(([f, t, d]) => {
+        nota(ac, { f, t, d, tipo: "triangle", v: 0.2 });
+        nota(ac, { f: f / 1.26, t, d, tipo: "triangle", v: 0.08 });
+      });
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => nota(ac, { f, t: 1.12, d: 1.4, tipo: "sine", v: 0.08 }));
+      [1318.5, 1760, 2093].forEach((f, i) => nota(ac, { f, t: 1.2 + i * 0.09, d: 1.2, v: 0.07 }));
+    },
+  };
+
+  /* =========================================================
+     TELA 3 · Conteúdo dos 8 objetos
+     ---------------------------------------------------------
+     Os textos usam **negrito**, convertido por textoRico() em
+     <strong> via DOM (sem innerHTML).
+     ========================================================= */
+  const ALAS = { dac: "ALA ESQUERDA · DOCUMENTATION AS CODE", byte: "ALA DIREITA · MATERA BYTE" };
+
+  const OBJETOS = [
+    {
+      id: 1, ala: "dac", nome: "🔥 Lareira de Arquivos Velhos",
+      dica: "Tudo o que vive no Git fica; o que vive fora dele vai para a fogueira.",
+      instrucao: "Para modernizar a documentação técnica, abandonamos arquivos isolados e adotamos o fluxo do próprio código-fonte. Selecione as **3 práticas** que fazem parte do Documentation as Code (DaC):",
+      desafio: desafioLareira,
+      arquivo: { titulo: "Documentation as Code (DaC) — Como Funciona na Prática", blocos: [
+        { ul: [
+          "**Mesmo ciclo de vida do código:** A documentação técnica fica no **mesmo repositório e branch** do produto, evoluindo junto com cada feature.",
+          "**Padronização em texto simples:** Escrita em **AsciiDoc**, facilitando versionamento, diff limpo e revisão por pares via **Pull Request**.",
+          "**Automação via CI/CD:** A cada atualização aprovada, a pipeline gera e publica automaticamente os entregáveis em **HTML e PDF**, garantindo documentação sempre atualizada.",
+        ] },
+      ] },
+    },
+    {
+      id: 2, ala: "dac", nome: "🗺️ Quadro de Arquitetura na Parede",
+      dica: "Leia a anotação em vermelho no quadro: “Camada 4 = Proibida!”.",
+      instrucao: "Observe o quadro na parede da caverna (“Camada 4 = Proibida!”). Como criamos e versionamos nossos diagramas de arquitetura no DaC?",
+      desafio: desafioQuadro,
+      arquivo: { titulo: "Diagramas como Código (C4-Model + PlantUML)", blocos: [
+        { ul: [
+          "**Adeus ferramentas manuais:** Substituímos Gliffy e Draw.io por **PlantUML**, permitindo escrever diagramas em código puro diretamente no Git.",
+          "**Escopo inteligente (Camadas 1 a 3):** Documentamos Contexto, Contêineres e Componentes (**até a Camada 3 do C4-Model**).",
+          "**Por que a Camada 4 fica de fora?** Porque representa o próprio código-fonte e muda constantemente — evitamos retrabalho e documentação defasada.",
+        ] },
+      ] },
+    },
+    {
+      id: 3, ala: "dac", nome: "🔌 Cabos Soltos no Chão",
+      dica: "Visão macro vai para o Confluence; detalhe técnico vai para o GitHub.",
+      instrucao: "O Grinch embaralhou os cabos da nossa governança! Clique nos 2 botões para conectar cada camada de informação à sua fonte única da verdade (evitando duplicação):",
+      desafio: desafioCabos,
+      arquivo: { titulo: "Governança Sem Duplicação: Confluence + GitHub", blocos: [
+        { ul: [
+          "**Confluence (Visão Corporativa):** Concentra a visão geral de interesse de toda a Matera, macroarquitetura e links de navegação.",
+          "**GitHub / DaC (Profundidade Técnica):** Guarda toda a documentação técnica detalhada junto ao código.",
+          "**Ganho direto:** Elimina conteúdo duplicado entre plataformas, reduz manutenção manual e torna os merges simples e rastreáveis.",
+        ] },
+      ] },
+    },
+    {
+      id: 4, ala: "dac", nome: "🎁 Saco de Presentes com Cadeado",
+      dica: "Olhe as 3 meias da lareira: Dev, QA e Ops.",
+      instrucao: "Olhe as **3 meias penduradas na lareira** (Dev, QA, Ops) e associe o foco principal de cada público para destrancar o cadeado:",
+      desafio: desafioSaco,
+      arquivo: { titulo: "Documentação Sob Medida para 3 Públicos-Chave", blocos: [
+        { ul: [
+          "**Desenvolvedores (Dev):** Guias de arquitetura, padrões de código, configuração de ambiente, compilação e execução local.",
+          "**Testadores (QA):** Mapeamento de ambientes disponíveis, massas de dados e instruções para execução de testes.",
+          "**Implantadores (Ops):** Roteiro completo de deploy, parâmetros de configuração, scripts de banco de dados e plano de rollback.",
+        ] },
+      ] },
+    },
+    {
+      id: 5, ala: "byte", nome: "📣 Megafone Preso no Gelo",
+      dica: "Quebre o gelo com 3 cliques e depois pense em redes sociais.",
+      instrucao: "Clique 3 vezes no bloco de gelo para quebrá-lo e liberar o megafone!",
+      desafio: desafioGelo,
+      arquivo: { titulo: "Matera Byte — Conhecimento Rápido e Leve Estilo Rede Social", blocos: [
+        { ul: [
+          "**Formato de Pílula (Microlearning):** Inspirado na dinâmica das redes sociais, transforma temas complexos dos produtos Matera em conteúdos curtos, dinâmicos e agradáveis de consumir.",
+          "**Postura Proativa:** Em vez de esperar o cliente ter uma dúvida ou abrir chamado, levamos conhecimento contextualizado sobre dores reais, novidades e tendências de mercado.",
+          "**Canais de Distribuição:** Entregue diretamente onde o cliente está, por meio da **Matera Academy** e da **Newsletter**.",
+        ] },
+      ] },
+    },
+    {
+      id: 6, ala: "byte", nome: "🔈 Caixa de Som Mutada",
+      dica: "Um Byte completo tem vídeo, áudio E texto.",
+      instrucao: "Para garantir consumo leve, acessível e com baixo esforço cognitivo, cada Byte combina **3 formatos** baseados no **Desenho Universal para Aprendizagem (UDL)**. Ative os 3 canais:",
+      desafio: desafioCaixaSom,
+      arquivo: { titulo: "Experiência Multimídia com Desenho Universal (UDL)", blocos: [
+        { ul: [
+          "**3 formatos integrados:** Cada pílula combina **vídeo, áudio e texto**, permitindo que cada pessoa aprenda pelo canal que preferir no momento.",
+          "**Foco em UDL (Universal Design for Learning):** Estruturado para reduzir o esforço cognitivo, facilitar a retenção rápida e tornar o aprendizado acessível a diferentes perfis de usuários.",
+        ] },
+      ] },
+    },
+    {
+      id: 7, ala: "byte", nome: "🔐 Cofre Metálico",
+      dica: "Procure a bolinha dourada na árvore tortinha ao lado do cofre.",
+      instrucao: "Encontre o número escondido na bolinha dourada da árvore de Natal tortinha da caverna para destravar o cofre (2 dígitos):",
+      desafio: desafioCofre,
+      arquivo: { titulo: "Metas e Impacto Estratégico", blocos: [
+        { ul: [
+          "**Meta do Piloto Interno:** Alcançar **mais de 85% de taxa de utilização**, validando o engajamento e a efetividade das pílulas de conhecimento.",
+          "**Matera Academy como 1º Hub:** Posicionar a Academy como a primeira fonte de consulta orgânica dos clientes.",
+          "**Impacto no Suporte:** Ao educar de forma leve e antecipada, aumentamos a autonomia do cliente e **reduzimos o volume de chamados reativos** no suporte.",
+        ] },
+      ] },
+    },
+    {
+      id: 8, ala: "byte", nome: "🛷 Trenó de Entregas",
+      dica: "O trenó leva o Byte para transições de clientes e novidades de versão.",
+      instrucao: "O trenó leva o Matera Byte direto para a rotina dos clientes! Selecione os **2 momentos reais** em que o formato já está sendo aplicado e validado:",
+      desafio: desafioTreno,
+      arquivo: { titulo: "Tração e Validação Real com Clientes", blocos: [
+        { ul: [
+          "**Transition to Sustain:** Aplicado nas agendas de transição para sustentar o conhecimento do cliente de forma leve e contínua após a implantação.",
+          "**Release Notes:** Transforma atualizações de versão em comunicações visuais e rápidas, dando clareza imediata sobre o valor das novas funcionalidades dos produtos Matera.",
+        ] },
+      ] },
+    },
+  ];
+
+  /* ---------- Utilitários de DOM seguros ---------- */
+  function textoRico(el, texto) {
+    String(texto).split(/(\*\*[^*]+\*\*)/).forEach(parte => {
+      if (!parte) return;
+      if (parte.startsWith("**") && parte.endsWith("**")) {
+        const s = document.createElement("strong");
+        s.textContent = parte.slice(2, -2);
+        el.append(s);
+      } else {
+        el.append(parte);
+      }
+    });
+    return el;
+  }
+
+  function criarBotao(texto, classe = "opcao") {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = classe;
+    b.textContent = texto;
+    return b;
+  }
+
+  function sacudir(el) {
+    el.classList.remove("sacode");
+    void el.offsetWidth; // reinicia a animação
+    el.classList.add("sacode");
+  }
+
+  /* =========================================================
+     TELA 3 · Os 8 micro-desafios
+     Cada função recebe { area, concluir, feedback, definirInstrucao }.
+     ========================================================= */
+
+  // Seleção de alternativas: é preciso marcar TODAS as corretas.
+  // Uma incorreta só dá feedback (e não conta). Serve também para escolha única.
+  function selecionarCorretas({ area, concluir, feedback }, opcoes, { aoErrar, msgFinal = "" } = {}) {
+    const total = opcoes.filter(o => o.certo).length;
+    let acertos = 0;
+    const botoes = opcoes.map(o => {
+      const b = criarBotao(o.texto, "opcao largo");
+      b.addEventListener("click", () => {
+        if (o.certo) {
+          b.disabled = true;
+          b.classList.add("ativo");
+          b.textContent = `✔ ${o.texto.replace(/^📦\s*/, "")}`;
+          sons.clique();
+          acertos++;
+          if (acertos === total) {
+            botoes.forEach(x => { x.disabled = true; });
+            feedback(msgFinal || "✔ Correto!", "ok");
+            concluir();
+          } else {
+            feedback(`Correto! (${acertos}/${total})`, "ok");
+          }
+        } else {
+          if (aoErrar) aoErrar(b, o);
+          else { sons.erro(); sacudir(b); }
+          feedback(o.erro, "erro");
+        }
+      });
+      area.append(b);
+      return b;
+    });
+    return botoes;
+  }
+
+  // Troca a Etapa A para um 2º passo, só se o modal ainda estiver neste desafio
+  function segundoPasso(ctx, marcador, instrucao, opcoes, msgFinal) {
+    setTimeout(() => {
+      if (!ctx.area.contains(marcador)) return; // modal fechado ou outro objeto aberto
+      ctx.definirInstrucao(instrucao);
+      ctx.area.replaceChildren();
+      ctx.feedback("");
+      const botoes = selecionarCorretas(ctx, opcoes, { msgFinal });
+      botoes[0].focus();
+    }, 700);
+  }
+
+  function desafioLareira(ctx) {
+    selecionarCorretas(ctx, [
+      { texto: "Escrita em texto simples (AsciiDoc) no mesmo repositório/branch do código", certo: true },
+      { texto: "Revisão via Pull Request junto com o desenvolvimento", certo: true },
+      { texto: "Publicação automática em HTML e PDF via pipeline CI/CD", certo: true },
+      { texto: "Edição manual em arquivos .docx fora do Git", certo: false, erro: "Isso vai para a fogueira! O DaC vive no Git." },
+    ], {
+      msgFinal: "🔥 Arquivos velhos queimados! O DaC está no ar.",
+      aoErrar: (b, o) => {
+        sons.fogo();
+        b.disabled = true;
+        b.classList.add("queimado");
+        b.textContent = `🔥 ${o.texto}`;
+      },
+    });
+  }
+
+  function desafioQuadro(ctx) {
+    selecionarCorretas(ctx, [
+      { texto: "Escritos 100% em texto com PlantUML no Git, cobrindo até a Camada 3 do C4-Model", certo: true },
+      { texto: "Desenhados manualmente no Draw.io/Gliffy até a Camada 4 (Código)", certo: false, erro: "Nada de ferramentas visuais soltas ou Camada 4, que desatualiza rápido!" },
+    ], { msgFinal: "✔ Exato! Diagramas como código, até a Camada 3." });
+  }
+
+  function desafioCabos({ area, concluir, feedback }) {
+    const cabos = [
+      'Ligar "Visão macro, negócio e links corporativos" ➔ Confluence',
+      'Ligar "Arquitetura detalhada, implantação e código" ➔ GitHub (DaC)',
+    ];
+    let ligados = 0;
+    cabos.forEach(rotulo => {
+      const b = criarBotao(rotulo, "opcao largo");
+      b.addEventListener("click", () => {
+        b.disabled = true;
+        b.classList.add("ativo");
+        b.textContent = `✔ ${rotulo.replace(/^Ligar /, "")}`;
+        sons.clique();
+        ligados++;
+        feedback(ligados === 2 ? "⚡ Governança reconectada!" : `Cabo conectado! (${ligados}/2)`, "ok");
+        if (ligados === 2) concluir();
+      });
+      area.append(b);
+    });
+  }
+
+  function desafioSaco({ area, concluir, feedback }) {
+    const linhas = [
+      ["Dev", "Infraestrutura, padrões de código, compilação e execução"],
+      ["QA", "Ambientes disponíveis e como rodar os testes"],
+      ["Ops", "Passo a passo de deploy, parâmetros, banco e rollback"],
+    ];
+    let confirmadas = 0;
+    linhas.forEach(([publico, foco]) => {
+      const linha = document.createElement("div");
+      linha.className = "linha-assoc";
+      const meia = document.createElement("span");
+      meia.className = "meia-rotulo";
+      meia.textContent = `🧦 ${publico} ➔`;
+      const b = criarBotao(foco, "opcao largo");
+      b.setAttribute("aria-label", `${publico}: ${foco}`);
+      b.addEventListener("click", () => {
+        b.disabled = true;
+        b.classList.add("ativo");
+        b.textContent = `✔ ${foco}`;
+        sons.clique();
+        confirmadas++;
+        if (confirmadas === linhas.length) {
+          feedback("🔓 Cadeado aberto!", "ok");
+          concluir();
+        } else {
+          feedback(`Associação confirmada! (${confirmadas}/${linhas.length})`, "ok");
+        }
+      });
+      linha.append(meia, b);
+      area.append(linha);
+    });
+  }
+
+  function desafioGelo(ctx) {
+    const { area, feedback } = ctx;
+    const bloco = document.getElementById("tpl-gelo").content.firstElementChild.cloneNode(true);
+    const progresso = document.createElement("p");
+    progresso.className = "progresso-gelo";
+    progresso.textContent = "0/3";
+    let golpes = 0;
+    bloco.addEventListener("click", () => {
+      if (golpes >= 3) return;
+      golpes++;
+      sons.gelo();
+      sacudir(bloco);
+      bloco.classList.remove("n1", "n2", "n3");
+      bloco.classList.add(`n${golpes}`);
+      progresso.textContent = `${golpes}/3`;
+      if (golpes < 3) {
+        feedback("O gelo está trincando...", "aviso");
+        return;
+      }
+      bloco.disabled = true;
+      feedback("💥 Gelo quebrado! O megafone está livre!", "ok");
+      segundoPasso(ctx, bloco, "Qual é a proposta central do **Matera Byte**?", [
+        { texto: "Pílulas de conhecimento inspiradas no formato de redes sociais, levando conteúdos sobre produtos Matera de forma rápida, leve e proativa", certo: true },
+        { texto: "Manuais técnicos extensos em PDF enviados apenas quando o cliente abre chamado", certo: false, erro: "Não! O Byte é leve e proativo, nada de manuais extensos sob demanda." },
+      ], "📣 Isso! Conhecimento rápido, leve e proativo.");
+    });
+    area.append(bloco, progresso);
+  }
+
+  function desafioCaixaSom({ area, concluir, feedback }) {
+    const canais = ["🎬 Vídeo curto e dinâmico", "🎧 Áudio / Narração objetiva", "📝 Texto escaneável e direto"];
+    const botoes = canais.map(rotulo => {
+      const b = criarBotao(rotulo, "opcao largo");
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        const ligado = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(ligado));
+        b.classList.toggle("ativo", ligado);
+        sons.clique();
+        const total = botoes.filter(x => x.getAttribute("aria-pressed") === "true").length;
+        feedback(total === 3 ? "🔊 3 canais ativos: experiência UDL completa!" : `Canais ativos: ${total}/3`, total === 3 ? "ok" : "aviso");
+        if (total === 3) { botoes.forEach(x => { x.disabled = true; }); concluir(); }
+      });
+      area.append(b);
+      return b;
+    });
+  }
+
+  function desafioCofre(ctx) {
+    const { area, feedback } = ctx;
+    const SENHA = "85";
+    let digitado = "";
+    let travado = false;
+
+    const visor = document.createElement("div");
+    visor.className = "visor-cofre";
+    const slots = [document.createElement("span"), document.createElement("span")];
+    visor.append(...slots);
+    visor.setAttribute("aria-live", "polite");
+    visor.setAttribute("aria-label", "Senha digitada");
+
+    const teclado = document.createElement("div");
+    teclado.className = "teclado";
+
+    const atualizar = () => slots.forEach((s, i) => { s.textContent = digitado[i] || "–"; });
+
+    const digitar = (d) => {
+      if (travado || digitado.length >= 2) return;
+      digitado += d;
+      sons.clique();
+      atualizar();
+      if (digitado.length < 2) return;
+      travado = true; // permanece travado após acertar: o 2º passo não usa o teclado
+      if (digitado === SENHA) {
+        feedback("🔓 Cofre destravado!", "ok");
+        segundoPasso(ctx, visor, "O que esse **>85%** representa no projeto Matera Byte?", [
+          { texto: "Meta de taxa de utilização no piloto interno para consolidar a Matera Academy como 1º hub de consulta e reduzir chamados", certo: true },
+          { texto: "Limite máximo de páginas permitidas em um manual técnico", certo: false, erro: "Não é isso! Pense em engajamento e no hub de consulta dos clientes." },
+        ], "🎯 Isso! Meta de utilização do piloto interno.");
+      } else {
+        sons.erro();
+        sacudir(visor);
+        feedback("Senha incorreta! Procure a bolinha dourada na árvore tortinha.", "erro");
+        setTimeout(() => { digitado = ""; travado = false; atualizar(); }, 700);
+      }
+    };
+
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].forEach(d => {
+      const b = criarBotao(d, "opcao digito");
+      b.addEventListener("click", () => digitar(d));
+      teclado.append(b);
+    });
+    const apagar = criarBotao("⌫ Apagar", "opcao");
+    apagar.addEventListener("click", () => { if (!travado) { digitado = digitado.slice(0, -1); atualizar(); } });
+
+    atualizar();
+    area.append(visor, teclado, apagar);
+
+    // Também aceita os números do teclado físico enquanto a senha está sendo digitada
+    return (ev) => {
+      if (travado) return;
+      if (/^[0-9]$/.test(ev.key)) { ev.preventDefault(); digitar(ev.key); }
+      else if (ev.key === "Backspace") { ev.preventDefault(); digitado = digitado.slice(0, -1); atualizar(); }
+    };
+  }
+
+  function desafioTreno(ctx) {
+    selecionarCorretas(ctx, [
+      { texto: "📦 Transition to Sustain (agendas de transição com clientes)", certo: true },
+      { texto: "📦 Release Notes (apresentação clara das novas funcionalidades)", certo: true },
+      { texto: "❌ Contratos jurídicos e faturamento", certo: false, erro: "Esse pacote não vai no trenó! O Byte é sobre conhecimento de produto." },
+    ], { msgFinal: "🛷 Trenó abastecido! Rumo aos clientes!" });
+  }
+
+  /* =========================================================
+     TELA 3 · Estado do jogo, HUD e cronômetro
+     ========================================================= */
+  const TEMPO_TOTAL = 120; // segundos
+
+  const tela3 = document.getElementById("tela3");
+  const tela4 = document.getElementById("tela4");
+  const hudNome = document.getElementById("hud-nome");
+  const hudContador = document.getElementById("hud-contador");
+  const cronometro = document.getElementById("cronometro");
+  const tempoEl = document.getElementById("tempo");
+  const btnDica = document.getElementById("btn-dica");
+  const btnSomJogo = document.getElementById("btn-som-jogo");
+  const toastDica = document.getElementById("toast-dica");
+  const briefing = document.getElementById("briefing");
+  const btnIniciarCronometro = document.getElementById("btn-iniciar-cronometro");
+  const audioBriefing = document.getElementById("audio-briefing-missao");
+  const btnOuvirBriefing = document.getElementById("btn-ouvir-briefing");
+  const dicaBriefing = document.getElementById("dica-briefing");
+  const modal = document.getElementById("modal-objeto");
+  const modalAla = document.getElementById("modal-ala");
+  const modalTitulo = document.getElementById("modal-titulo");
+  const etapaA = document.getElementById("etapa-a");
+  const etapaB = document.getElementById("etapa-b");
+  const instrucaoEl = document.getElementById("instrucao");
+  const areaDesafio = document.getElementById("area-desafio");
+  const feedbackEl = document.getElementById("feedback");
+  const seloArquivo = document.getElementById("selo-arquivo");
+  const arquivoTitulo = document.getElementById("arquivo-titulo");
+  const arquivoCorpo = document.getElementById("arquivo-corpo");
+  const btnContinuar = document.getElementById("btn-continuar");
+  const btnFecharModal = document.getElementById("btn-fechar-modal");
+  const avisoTempo = document.getElementById("aviso-tempo");
+  const botoesObjeto = Array.from(document.querySelectorAll(".objeto"));
+
+  const estado = {
+    resolvidos: new Set(),
+    rodando: false,
+    encerrado: false,
+    esgotado: false,
+    inicioEm: 0,
+    fimEm: 0,
+    segundosRestantes: TEMPO_TOTAL,
+    tempoFinal: 0,
+    intervalo: null,
+    objetoAtual: null,
+    teclasDesafio: null,
+    timerDica: null,
+    timerConcluir: null,
+  };
+
+  function formatarRelogio(seg) {
+    const m = String(Math.floor(seg / 60)).padStart(2, "0");
+    const s = String(seg % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function formatarDuracao(seg) {
+    const m = String(Math.floor(seg / 60)).padStart(2, "0");
+    const s = String(seg % 60).padStart(2, "0");
+    return `${m}m ${s}s`;
+  }
+
+  function atualizarContador() {
+    hudContador.textContent = `${estado.resolvidos.size}/8`;
+  }
+
+  function tickCronometro() {
+    const restante = Math.max(0, Math.ceil((estado.fimEm - performance.now()) / 1000));
+    if (restante === estado.segundosRestantes) return;
+    estado.segundosRestantes = restante;
+    tempoEl.textContent = formatarRelogio(restante);
+
+    if (restante <= 20) {
+      cronometro.classList.add("urgente");
+      if (restante > 0) sons.tic(restante % 2 === 0);
+    }
+    if (restante === 0) tempoEsgotado();
+  }
+
+  function iniciarCronometro() {
+    estado.inicioEm = performance.now();
+    estado.fimEm = estado.inicioEm + TEMPO_TOTAL * 1000;
+    estado.segundosRestantes = TEMPO_TOTAL;
+    estado.rodando = true;
+    clearInterval(estado.intervalo);
+    estado.intervalo = setInterval(tickCronometro, 200);
+  }
+
+  function pararCronometro() {
+    clearInterval(estado.intervalo);
+    estado.intervalo = null;
+    if (estado.rodando) {
+      estado.tempoFinal = Math.min(TEMPO_TOTAL, Math.round((performance.now() - estado.inicioEm) / 1000));
+    }
+    estado.rodando = false;
+  }
+
+  function reiniciarJogo() {
+    pararCronometro();
+    clearTimeout(estado.timerDica);
+    clearTimeout(estado.timerConcluir);
+    estado.resolvidos.clear();
+    estado.encerrado = false;
+    estado.esgotado = false;
+    estado.segundosRestantes = TEMPO_TOTAL;
+    estado.tempoFinal = 0;
+    estado.objetoAtual = null;
+    estado.teclasDesafio = null;
+    botoesObjeto.forEach(b => {
+      b.classList.remove("resolvido", "dica-alvo");
+      b.disabled = false;
+      b.setAttribute("aria-label", b.getAttribute("aria-label").replace(/ \(resolvido\)$/, ""));
+    });
+    tempoEl.textContent = formatarRelogio(TEMPO_TOTAL);
+    cronometro.classList.remove("urgente");
+    toastDica.hidden = true;
+    avisoTempo.classList.remove("ativa");
+    atualizarContador();
+  }
+
+  /* ---------- Cenário (imagem) e áreas ocultas ---------- */
+  // Posições em % da imagem caverna-grinch.jpg: x/y = canto superior esquerdo, w/h = tamanho.
+  // Para ajustar com precisão, abra index.html?calibrar=1, arraste as áreas e copie o bloco gerado.
+  const modoCalibrar = new URLSearchParams(location.search).has("calibrar");
+  const HOTSPOTS = {
+    1: { x: 20.5, y: 44,   w: 18,   h: 30   }, // Lareira de pedra (meias Dev, QA, Ops) — esquerda
+    2: { x: 7,    y: 29.5, w: 13,   h: 22.5 }, // Quadro-negro "C4 Model" na parede de pedra — esquerda
+    3: { x: 17,   y: 79,   w: 19.5, h: 18   }, // Cabos coloridos no chão, em frente aos caixotes
+    4: { x: 6.3,  y: 70.8, w: 9,    h: 19   }, // Saco de estopa com cadeado — canto inferior esquerdo
+    5: { x: 55,   y: 40,   w: 7.6,  h: 12.6 }, // Bloco de gelo com megafone vermelho — centro-direita
+    6: { x: 71.5, y: 42.5, w: 4.4,  h: 10.8 }, // Caixa de som vintage na prateleira — direita
+    7: { x: 70,   y: 63.3, w: 14,   h: 25.2 }, // Cofre de ferro + mini-árvore torta "85" — inferior direito
+    8: { x: 85.8, y: 35.6, w: 10,   h: 13.6 }, // Trenó com presentes no caminho elevado ao fundo
+  };
+
+  const cena = document.getElementById("cena");
+  const palco = document.getElementById("palco");
+  const cenarioImg = document.getElementById("cenario-img");
+  const avisoSemImagem = document.getElementById("aviso-sem-imagem");
+
+  function aplicarHotspots() {
+    botoesObjeto.forEach(b => {
+      const h = HOTSPOTS[b.dataset.id];
+      if (!h) return;
+      b.style.setProperty("--x", `${h.x}%`);
+      b.style.setProperty("--y", `${h.y}%`);
+      b.style.setProperty("--w", `${h.w}%`);
+      b.style.setProperty("--h", `${h.h}%`);
+    });
+  }
+
+  // Centraliza o recorte quando a imagem é maior que a janela (efeito "cover")
+  function centralizarCena() {
+    cena.scrollLeft = (cena.scrollWidth - cena.clientWidth) / 2;
+    cena.scrollTop = (cena.scrollHeight - cena.clientHeight) / 2;
+  }
+
+  // O palco assume a proporção real da imagem: assim as áreas em % ficam
+  // sempre exatamente sobre os objetos, em qualquer tamanho de tela.
+  function ajustarProporcao() {
+    const { naturalWidth: w, naturalHeight: h } = cenarioImg;
+    if (w && h) palco.style.setProperty("--ratio", (w / h).toFixed(4));
+    if (!tela3.hidden) requestAnimationFrame(centralizarCena);
+  }
+
+  function falhaImagem() {
+    palco.classList.add("sem-imagem");
+    avisoSemImagem.hidden = false;
+    console.warn("[Tela 3] Não foi possível carregar o cenário da caverna.");
+  }
+
+  aplicarHotspots();
+  if (cenarioImg.complete) {
+    cenarioImg.naturalWidth ? ajustarProporcao() : falhaImagem();
+  } else {
+    cenarioImg.addEventListener("load", ajustarProporcao, { once: true });
+    cenarioImg.addEventListener("error", falhaImagem, { once: true });
+  }
+  window.addEventListener("resize", () => { if (!tela3.hidden) centralizarCena(); });
+
+  /* ---------- Trilha sonora da caverna ---------- */
+  const musicaCaverna = document.getElementById("musica-caverna");
+  const VOLUME_CAVERNA = 0.35;
+  let fadeCaverna = null;
+
+  function tocarMusicaCaverna() {
+    clearInterval(fadeCaverna);
+    fadeCaverna = null;
+    musicaCaverna.volume = VOLUME_CAVERNA;
+    musicaCaverna.muted = !efeitosAtivos;
+    try { musicaCaverna.currentTime = 0; } catch (_) { /* metadados ainda não carregados */ }
+    // Arquivo ausente ou bloqueado: o jogo segue normalmente, só sem trilha
+    musicaCaverna.play().catch(() => {});
+  }
+
+  // Para suavemente (fade-out) ao sair da caverna
+  function pararMusicaCaverna(duracaoMs = 1600) {
+    clearInterval(fadeCaverna);
+    fadeCaverna = null;
+    if (musicaCaverna.paused) return;
+    if (duracaoMs <= 0) { // corte imediato
+      musicaCaverna.pause();
+      musicaCaverna.volume = VOLUME_CAVERNA;
+      return;
+    }
+    const passos = 20;
+    const delta = musicaCaverna.volume / passos;
+    let n = 0;
+    fadeCaverna = setInterval(() => {
+      n++;
+      musicaCaverna.volume = Math.max(0, musicaCaverna.volume - delta);
+      if (n >= passos) {
+        clearInterval(fadeCaverna);
+        fadeCaverna = null;
+        musicaCaverna.pause();
+        musicaCaverna.volume = VOLUME_CAVERNA;
+      }
+    }, duracaoMs / passos);
+  }
+
+  /* ---------- Entrada na Tela 3 ---------- */
+  function abrirTela3() {
+    tela2b.hidden = true;
+    brilhoAlerta.hidden = true;
+    document.body.classList.remove("modo-alerta");
+    document.body.classList.add("modo-caverna");
+
+    reiniciarJogo();
+    hudNome.textContent = nomeJogador;      // textContent: nome nunca vira HTML
+    tela3.hidden = false;
+    requestAnimationFrame(centralizarCena);
+
+    document.dispatchEvent(new CustomEvent("retrospectiva:tela3", { detail: { nome: nomeJogador } }));
+    if (modoCalibrar) return; // calibração: só o cenário, sem briefing nem cronômetro
+    briefing.showModal();
+    btnIniciarCronometro.focus();
+    // Narração automática do briefing (o clique que abriu a Tela 3 libera o autoplay)
+    if (efeitosAtivos) tocarBriefing();
+  }
+
+  /* ---------- Narração do briefing: exclusivamente briefing-missao.ogg ---------- */
+  function tocarBriefing() {
+    dicaBriefing.textContent = "";
+    try { audioBriefing.currentTime = 0; } catch (_) { /* metadados ainda não carregados */ }
+    audioBriefing.play().catch((e) => {
+      if (!e || e.name === "AbortError") return; // interrompido (ex.: cronômetro iniciado)
+      dicaBriefing.textContent = e.name === "NotAllowedError"
+        ? "Clique em “Ouvir Briefing Novamente” para ativar o áudio."
+        : "Não foi possível reproduzir o briefing agora."; // mensagem genérica, sem detalhes técnicos
+    });
+  }
+
+  function pararBriefing() {
+    audioBriefing.pause();
+    try { audioBriefing.currentTime = 0; } catch (_) {}
+  }
+
+  btnOuvirBriefing.addEventListener("click", tocarBriefing);
+
+  // Briefing não pode ser dispensado com Esc: o cronômetro só começa pelo botão
+  briefing.addEventListener("cancel", (ev) => ev.preventDefault());
+
+  btnIniciarCronometro.addEventListener("click", () => {
+    pararBriefing(); // corta a narração antes da trilha e do cronômetro
+    briefing.close();
+    sons.inicio();
+    tocarMusicaCaverna(); // gesto do clique libera o autoplay da trilha
+    iniciarCronometro();
+    // Foco no cenário (não num objeto, para não revelar onde ele está)
+    palco.focus({ preventScroll: true });
+  });
+
+  /* ---------- HUD: Dica e Som ---------- */
+  btnDica.addEventListener("click", () => {
+    if (estado.encerrado || !estado.rodando) return;
+    const proximo = OBJETOS.find(o => !estado.resolvidos.has(o.id));
+    if (!proximo) return;
+    const botao = botoesObjeto.find(b => Number(b.dataset.id) === proximo.id);
+
+    botoesObjeto.forEach(b => b.classList.remove("dica-alvo"));
+    // Desloca o anel um pouco: indica a região, não o ponto exato
+    const desvio = () => `${(Math.random() * 24 - 12).toFixed(1)}%`;
+    botao.style.setProperty("--dx", desvio());
+    botao.style.setProperty("--dy", desvio());
+    void botao.offsetWidth; // reinicia a animação se a dica for pedida de novo
+    botao.classList.add("dica-alvo");
+    botao.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduzirMovimento ? "auto" : "smooth" });
+    toastDica.textContent = "💡 Siga o brilho dourado na caverna…";
+    toastDica.hidden = false;
+    sons.clique();
+
+    clearTimeout(estado.timerDica);
+    estado.timerDica = setTimeout(() => {
+      botao.classList.remove("dica-alvo");
+      toastDica.hidden = true;
+    }, 3000);
+  });
+
+  // Um único botão controla a trilha da caverna e os efeitos sonoros
+  btnSomJogo.addEventListener("click", () => {
+    efeitosAtivos = !efeitosAtivos;
+    musicaCaverna.muted = !efeitosAtivos;
+    btnSomJogo.setAttribute("aria-pressed", String(efeitosAtivos));
+    btnSomJogo.textContent = efeitosAtivos ? "🔊 Som" : "🔇 Som";
+    if (efeitosAtivos) sons.clique();
+  });
+
+  /* ---------- Modal dos objetos ---------- */
+  function feedback(msg, tipo = "") {
+    feedbackEl.textContent = msg;
+    feedbackEl.className = `feedback ${tipo}`;
+  }
+
+  function mostrarEtapaB(obj) {
+    etapaA.hidden = true;
+    etapaB.hidden = false;
+    seloArquivo.textContent = `📁 Arquivo Recuperado #${obj.id} · ${estado.resolvidos.size}/8`;
+    arquivoTitulo.textContent = obj.arquivo.titulo;
+    arquivoCorpo.replaceChildren();
+    obj.arquivo.blocos.forEach(bloco => {
+      if (bloco.p) {
+        arquivoCorpo.append(textoRico(document.createElement("p"), bloco.p));
+      } else if (bloco.ul) {
+        const ul = document.createElement("ul");
+        bloco.ul.forEach(item => ul.append(textoRico(document.createElement("li"), item)));
+        arquivoCorpo.append(ul);
+      }
+    });
+    btnContinuar.focus();
+  }
+
+  function concluirObjeto(obj) {
+    if (estado.encerrado || estado.resolvidos.has(obj.id)) return;
+    estado.resolvidos.add(obj.id);
+    estado.teclasDesafio = null;
+    atualizarContador();
+
+    const botao = botoesObjeto.find(b => Number(b.dataset.id) === obj.id);
+    botao.classList.add("resolvido");
+    botao.classList.remove("dica-alvo");
+    botao.setAttribute("aria-label", `${botao.getAttribute("aria-label")} (resolvido)`);
+
+    if (estado.resolvidos.size === OBJETOS.length) pararCronometro(); // tempo de missão congela aqui
+
+    sons.acerto();
+    clearTimeout(estado.timerConcluir);
+    estado.timerConcluir = setTimeout(() => {
+      if (modal.open && estado.objetoAtual === obj) mostrarEtapaB(obj);
+    }, 650);
+  }
+
+  function abrirObjeto(id) {
+    // Só abre com o cronômetro rodando (briefing fechado e jogo não encerrado)
+    const obj = OBJETOS[id - 1];
+    if (!obj || estado.encerrado || !estado.rodando) return;
+
+    estado.objetoAtual = obj;
+    modalAla.textContent = ALAS[obj.ala];
+    modalTitulo.textContent = obj.nome;
+    feedback("");
+    areaDesafio.replaceChildren();
+    estado.teclasDesafio = null;
+
+    if (estado.resolvidos.has(obj.id)) {
+      // Já resolvido: reabre direto no arquivo recuperado (para reler)
+      modal.showModal();
+      mostrarEtapaB(obj);
+      return;
+    }
+
+    etapaA.hidden = false;
+    etapaB.hidden = true;
+    instrucaoEl.replaceChildren(textoRico(document.createElement("strong"), obj.instrucao));
+    const teclas = obj.desafio({
+      area: areaDesafio,
+      concluir: () => concluirObjeto(obj),
+      feedback,
+      // Desafios em 2 passos trocam a instrução no meio
+      definirInstrucao: (texto) => instrucaoEl.replaceChildren(textoRico(document.createElement("strong"), texto)),
+    });
+    if (typeof teclas === "function") estado.teclasDesafio = teclas;
+
+    modal.showModal();
+    const primeiro = areaDesafio.querySelector("button");
+    if (primeiro) primeiro.focus();
+  }
+
+  function fecharModal() {
+    if (!modal.open) return;
+    modal.close();
+    estado.teclasDesafio = null;
+    const obj = estado.objetoAtual;
+    estado.objetoAtual = null;
+    if (obj) {
+      const botao = botoesObjeto.find(b => Number(b.dataset.id) === obj.id);
+      if (botao && !tela3.hidden) botao.focus({ preventScroll: true });
+    }
+    // Vitória: Tela 4 abre ao fechar o 8º card
+    if (!estado.encerrado && estado.resolvidos.size === OBJETOS.length) {
+      setTimeout(() => abrirTela4(), 300);
+    }
+  }
+
+  botoesObjeto.forEach(b => b.addEventListener("click", () => abrirObjeto(Number(b.dataset.id))));
+  btnContinuar.addEventListener("click", fecharModal);
+  btnFecharModal.addEventListener("click", fecharModal);
+  modal.addEventListener("cancel", (ev) => { ev.preventDefault(); fecharModal(); });
+  modal.addEventListener("keydown", (ev) => {
+    if (estado.teclasDesafio && !etapaA.hidden) estado.teclasDesafio(ev);
+  });
+
+  /* ---------- Tempo esgotado ---------- */
+  function tempoEsgotado() {
+    if (estado.encerrado) return;
+    pararCronometro();
+    estado.tempoFinal = TEMPO_TOTAL;
+    estado.esgotado = true;
+    estado.encerrado = true;
+    clearTimeout(estado.timerConcluir);
+    if (modal.open) modal.close();
+    estado.objetoAtual = null;
+    botoesObjeto.forEach(b => { b.disabled = true; b.classList.remove("dica-alvo"); });
+    toastDica.hidden = true;
+
+    sons.tempoEsgotado();
+    avisoTempo.classList.add("ativa");
+
+    setTimeout(() => {
+      // O "time" libera os arquivos restantes
+      botoesObjeto.forEach(b => b.classList.add("resolvido"));
+      avisoTempo.classList.remove("ativa");
+      abrirTela4();
+    }, 4200);
+  }
+
+  /* =========================================================
+     TELA 4 · Conclusão (fundo branco + rendição do Grinch)
+     ========================================================= */
+
+  const nomeFinal = document.getElementById("nome-final");
+  const tituloFinal = document.getElementById("titulo-final");
+  const badgeDesempenho = document.getElementById("badge-desempenho");
+  const btnJogarNovamente = document.getElementById("btn-jogar-novamente");
+  const audioNarracaoFinal = document.getElementById("audio-narracao-final");
+  const btnFalaGrinch = document.getElementById("btn-fala-grinch");
+  const dicaFala = document.getElementById("dica-fala");
+  const finalLuzes = document.getElementById("final-luzes");
+  const finalNeve = document.getElementById("final-neve");
+
+  let timerFalaFinal = null;
+
+  /* ---------- Decoração: adorno espelhado, luzinhas e neve ---------- */
+  (() => {
+    const esqAdorno = tela4.querySelector(".final-adorno.esq");
+    const dirAdorno = tela4.querySelector(".final-adorno.dir");
+    dirAdorno.replaceChildren(...Array.from(esqAdorno.childNodes, n => n.cloneNode(true)));
+  })();
+
+  function montarLuzesFinal() {
+    const ns = "http://www.w3.org/2000/svg";
+    const largura = tela4.clientWidth || window.innerWidth;
+    const qtd = Math.max(10, Math.min(36, Math.round(largura / 52)));
+    // Fio em ondas: pontos baixos onde ficam as lâmpadas
+    const pontos = Array.from({ length: qtd }, (_, i) => ({
+      x: ((i + 0.5) / qtd) * 1000,
+      y: i % 2 === 0 ? 22 : 14,
+    }));
+    let d = "M0 8";
+    pontos.forEach(p => { d += ` Q${(p.x - 500 / qtd).toFixed(1)} ${p.y + 10} ${p.x.toFixed(1)} ${p.y}`; });
+    d += " T1000 8";
+
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 1000 46");
+    svg.setAttribute("preserveAspectRatio", "none");
+    const fio = document.createElementNS(ns, "path");
+    fio.setAttribute("d", d);
+    fio.setAttribute("fill", "none");
+    fio.setAttribute("stroke", "#334155");
+    fio.setAttribute("stroke-width", "2");
+    fio.setAttribute("vector-effect", "non-scaling-stroke");
+    svg.append(fio);
+
+    const luzes = pontos.map((p, i) => {
+      const l = document.createElement("span");
+      l.className = `luz-final ${i % 2 === 0 ? "vermelha" : "verde"}`;
+      l.style.left = `${p.x / 10}%`;
+      l.style.top = `${p.y + 4}px`;
+      l.style.transform = `rotate(${(i * 23) % 24 - 12}deg)`;
+      return l;
+    });
+    finalLuzes.replaceChildren(svg, ...luzes);
+  }
+
+  function montarNeveFinal() {
+    if (finalNeve.childElementCount || reduzirMovimento) return;
+    for (let i = 0; i < 34; i++) {
+      const f = document.createElement("span");
+      f.className = "floco-final";
+      const tam = 3 + Math.random() * 5;
+      f.style.width = f.style.height = `${tam.toFixed(1)}px`;
+      f.style.left = `${(Math.random() * 100).toFixed(1)}%`;
+      f.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+      f.style.animationDuration = `${(9 + Math.random() * 10).toFixed(1)}s`;
+      f.style.animationDelay = `${(-Math.random() * 18).toFixed(1)}s`;
+      f.style.setProperty("--deriva", `${Math.round(Math.random() * 60 - 30)}px`);
+      finalNeve.append(f);
+    }
+  }
+
+  let timerLuzes;
+  window.addEventListener("resize", () => {
+    if (tela4.hidden) return;
+    clearTimeout(timerLuzes);
+    timerLuzes = setTimeout(montarLuzesFinal, 150);
+  });
+
+  /* ---------- Fala do Grinch: exclusivamente narracao-final.ogg ---------- */
+  function tocarFalaGrinch() {
+    dicaFala.textContent = "";
+    const audioFinal = document.getElementById("audio-narracao-final");
+    try { audioFinal.currentTime = 0; } catch (_) { /* metadados ainda não carregados */ }
+    audioFinal.play().catch((e) => {
+      if (!e || e.name === "AbortError") return; // interrompido por uma nova reprodução
+      dicaFala.textContent = e.name === "NotAllowedError"
+        ? "Clique em “Ouvir Fala do Grinch Novamente” para ativar o áudio."
+        : "Não foi possível reproduzir a fala do Grinch agora."; // mensagem genérica, sem detalhes técnicos
+    });
+  }
+
+  function pararFalaGrinch() {
+    clearTimeout(timerFalaFinal);
+    audioNarracaoFinal.pause();
+  }
+
+  btnFalaGrinch.addEventListener("click", () => { pararFalaGrinch(); tocarFalaGrinch(); });
+
+  /* ---------- Entrada na Tela 4 ---------- */
+  function abrirTela4() {
+    const recuperadosPeloJogador = estado.resolvidos.size;
+    estado.encerrado = true;
+    pararCronometro();
+    if (modal.open) modal.close();
+    pararMusicaCaverna(0); // corta a trilha de suspense imediatamente
+
+    tela3.hidden = true;
+    document.body.classList.remove("modo-caverna");
+    document.body.classList.add("modo-final");
+
+    nomeFinal.textContent = nomeJogador; // textContent: nome nunca vira HTML
+    const tempo = formatarRelogio(estado.tempoFinal);
+    badgeDesempenho.textContent = estado.esgotado
+      ? `⏱️ Tempo de Missão: ${tempo} | 📁 8/8 Arquivos Recuperados (${recuperadosPeloJogador} por você, o resto pelas mediadoras)`
+      : `⏱️ Tempo de Missão: ${tempo} | 📁 8/8 Arquivos Recuperados`;
+
+    tela4.hidden = false;
+    tela4.scrollTop = 0;
+    montarLuzesFinal();
+    montarNeveFinal();
+    tituloFinal.focus({ preventScroll: true });
+
+    // Sinos de conquista e, logo em seguida, a fala do Grinch
+    dicaFala.textContent = "";
+    if (efeitosAtivos) {
+      sons.fanfarra();
+      timerFalaFinal = setTimeout(tocarFalaGrinch, 2300);
+    } else {
+      dicaFala.textContent = "🔇 Som desligado. Clique no botão acima para ouvir o Grinch.";
+    }
+
+    document.dispatchEvent(new CustomEvent("retrospectiva:tela4", {
+      detail: { nome: nomeJogador, tempo: estado.tempoFinal, recuperados: recuperadosPeloJogador, esgotado: estado.esgotado },
+    }));
+  }
+
+  btnJogarNovamente.addEventListener("click", () => {
+    pararFalaGrinch();
+    tela4.hidden = true;
+    document.body.classList.remove("modo-final");
+    abrirTela3();
+  });
+
+  /* =========================================================
+     Modo de calibração das áreas ocultas — abra index.html?calibrar=1
+     Arraste uma área para mover; arraste a alça rosa para redimensionar.
+     Copie o bloco exibido no painel e cole no lugar de HOTSPOTS.
+     ========================================================= */
+  function iniciarCalibracao() {
+    document.body.classList.add("modo-calibrar");
+    const arred = (v) => Math.round(v * 10) / 10;
+
+    const painel = document.createElement("div");
+    painel.className = "painel-calibrar";
+    const titulo = document.createElement("strong");
+    titulo.textContent = "🛠️ Calibração: arraste para mover · alça rosa redimensiona. Copie para HOTSPOTS:";
+    const pre = document.createElement("pre");
+    painel.append(titulo, pre);
+    document.body.append(painel);
+
+    const atualizarPainel = () => {
+      const linhas = Object.entries(HOTSPOTS)
+        .map(([id, h]) => `    ${id}: { x: ${h.x}, y: ${h.y}, w: ${h.w}, h: ${h.h} },`);
+      pre.textContent = `  const HOTSPOTS = {\n${linhas.join("\n")}\n  };`; // textContent: nada vira HTML
+    };
+
+    botoesObjeto.forEach(b => {
+      const alca = document.createElement("span");
+      alca.className = "alca";
+      alca.setAttribute("aria-hidden", "true");
+      b.append(alca);
+
+      b.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        const h = HOTSPOTS[b.dataset.id];
+        const ini = { ...h };
+        const r = palco.getBoundingClientRect();
+        const redimensionar = ev.target === alca;
+        const x0 = ev.clientX, y0 = ev.clientY;
+        b.setPointerCapture(ev.pointerId);
+
+        const mover = (e) => {
+          const dx = ((e.clientX - x0) / r.width) * 100;
+          const dy = ((e.clientY - y0) / r.height) * 100;
+          if (redimensionar) {
+            h.w = arred(Math.max(2, ini.w + dx));
+            h.h = arred(Math.max(2, ini.h + dy));
+          } else {
+            h.x = arred(Math.min(100 - h.w, Math.max(0, ini.x + dx)));
+            h.y = arred(Math.min(100 - h.h, Math.max(0, ini.y + dy)));
+          }
+          aplicarHotspots();
+          atualizarPainel();
+        };
+        const soltar = () => {
+          b.removeEventListener("pointermove", mover);
+          b.removeEventListener("pointerup", soltar);
+          b.removeEventListener("pointercancel", soltar);
+        };
+        b.addEventListener("pointermove", mover);
+        b.addEventListener("pointerup", soltar);
+        b.addEventListener("pointercancel", soltar);
+      });
+    });
+    atualizarPainel();
+
+    // Vai direto para a caverna, sem vídeo, alerta ou briefing
+    encerrarMusicaFundo();
+    tela1.hidden = true;
+    btnSom.hidden = true;
+    if (!nomeJogador) nomeJogador = "Calibração";
+    abrirTela3();
+  }
+
+  if (modoCalibrar) iniciarCalibracao();
+})();
+</script>
+</body>
+</html>
