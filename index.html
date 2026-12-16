@@ -700,8 +700,8 @@
   .opcao.queimado { background: linear-gradient(180deg, #ff6d00, #b71c1c); opacity: .8; text-decoration: line-through; }
   .opcao.ativo { background: linear-gradient(180deg, #2e7d32, #1b5e20); border-color: #b9f6ca; box-shadow: 0 0 14px rgba(105,240,174,.6); }
   .opcao.largo { flex: 1 1 260px; }
-  .linha-assoc { width: 100%; display: flex; align-items: center; gap: 10px; }
-  .meia-rotulo { flex: 0 0 78px; font-weight: 800; color: var(--dourado); white-space: nowrap; }
+  .linha-assoc { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .guia-rotulo { flex: 0 0 210px; font-weight: 800; color: var(--dourado); white-space: nowrap; }
   .opcao.digito { min-width: 56px; padding: 12px; font-size: 1.2rem; }
   .sacode { animation: sacode .4s ease; }
   @keyframes sacode { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
@@ -1293,10 +1293,10 @@
         <article class="coluna-final dac">
           <h3>💻 Documentation as Code (DaC)</h3>
           <ul>
-            <li><strong>Mesmo ciclo do código:</strong> Documentação técnica escrita em <strong>AsciiDoc</strong> no mesmo repositório/branch, revisada via <strong>Pull Request</strong> e publicada automaticamente (HTML e PDF) via <strong>CI/CD</strong>.</li>
-            <li><strong>Diagramas como código:</strong> Escritos em <strong>PlantUML</strong> no Git (sem Draw.io/Gliffy), cobrindo <strong>até a Camada 3 do C4-Model</strong>.</li>
-            <li><strong>Governança sem duplicação:</strong> <strong>Confluence</strong> para visão macro corporativa e <strong>GitHub</strong> para profundidade técnica.</li>
-            <li><strong>Foco nos públicos:</strong> Entregáveis sob medida para <strong>Dev</strong>, <strong>QA</strong> e <strong>Ops</strong>.</li>
+            <li><strong>Escrita e publicação:</strong> Documentação em <strong>Markdown</strong> no repositório <strong>documents</strong>, revisada via <strong>PR</strong> com card do <strong>Jira</strong> vinculado e publicada no <strong>portal do cliente</strong> após o merge na branch principal.</li>
+            <li><strong>Diagramas como código:</strong> Escritos em <strong>PlantUML</strong> (<strong>.puml</strong>) e versionados no Git, cobrindo até a camada <strong>C3 (Componentes)</strong> do C4-Model.</li>
+            <li><strong>Governança sem duplicação:</strong> <strong>Confluence</strong> para gestão e negócio; <strong>GitHub</strong> como fonte única da verdade para guias e arquitetura técnica.</li>
+            <li><strong>Guias por finalidade:</strong> <strong>Usuário</strong>, <strong>Implantação</strong> e <strong>Integração</strong>.</li>
           </ul>
         </article>
         <article class="coluna-final byte">
@@ -1903,53 +1903,51 @@
   const OBJETOS = [
     {
       id: 1, ala: "dac", nome: "🔥 Lareira de Arquivos Velhos",
-      dica: "Tudo o que vive no Git fica; o que vive fora dele vai para a fogueira.",
-      instrucao: "Para modernizar a documentação técnica, abandonamos arquivos isolados e adotamos o fluxo do próprio código-fonte. Selecione as **3 práticas** que fazem parte do Documentation as Code (DaC):",
+      dica: "Toda alteração passa por revisão antes de chegar à branch principal.",
+      instrucao: "Para modernizar a documentação técnica dos produtos Matera, abandonamos arquivos soltos em Confluence/Word e adotamos o fluxo do próprio código. Selecione as **3 práticas** que fazem parte do nosso Documentation as Code (DaC):",
       desafio: desafioLareira,
-      arquivo: { titulo: "Documentation as Code (DaC) — Como Funciona na Prática", blocos: [
+      arquivo: { titulo: "Documentation as Code (DaC) — Fluxo de Escrita e Publicação", blocos: [
         { ul: [
-          "**Mesmo ciclo de vida do código:** A documentação técnica fica no **mesmo repositório e branch** do produto, evoluindo junto com cada feature.",
-          "**Padronização em texto simples:** Escrita em **AsciiDoc**, facilitando versionamento, diff limpo e revisão por pares via **Pull Request**.",
-          "**Automação via CI/CD:** A cada atualização aprovada, a pipeline gera e publica automaticamente os entregáveis em **HTML e PDF**, garantindo documentação sempre atualizada.",
+          "**Padronização no repositório documents:** Escrita em **Markdown**, organizada por produto e por tipo de guia (**usuário, implantação e integração**).",
+          "**Revisão rastreável:** Toda alteração passa por **Pull Request** com o **card do Jira** vinculado na descrição.",
+          "**Publicação contínua:** A partir do merge na branch principal, o conteúdo é publicado diretamente no **portal do cliente**.",
         ] },
       ] },
     },
     {
       id: 2, ala: "dac", nome: "🗺️ Quadro de Arquitetura na Parede",
       dica: "Leia a anotação em vermelho no quadro: “Camada 4 = Proibida!”.",
-      instrucao: "Observe o quadro na parede da caverna (“Camada 4 = Proibida!”). Como criamos e versionamos nossos diagramas de arquitetura no DaC?",
+      instrucao: "Acabamos de atualizar um módulo novo. Como criamos e versionamos nossos diagramas de arquitetura no DaC?",
       desafio: desafioQuadro,
-      arquivo: { titulo: "Diagramas como Código (C4-Model + PlantUML)", blocos: [
+      arquivo: { titulo: "Diagramas como Código (PlantUML + C4-Model)", blocos: [
         { ul: [
-          "**Adeus ferramentas manuais:** Substituímos Gliffy e Draw.io por **PlantUML**, permitindo escrever diagramas em código puro diretamente no Git.",
-          "**Escopo inteligente (Camadas 1 a 3):** Documentamos Contexto, Contêineres e Componentes (**até a Camada 3 do C4-Model**).",
-          "**Por que a Camada 4 fica de fora?** Porque representa o próprio código-fonte e muda constantemente — evitamos retrabalho e documentação defasada.",
+          "**Arquivos .puml no Git:** Os diagramas são escritos em **PlantUML** e versionados junto com a documentação no repositório.",
+          "**Escopo até a Camada 3 (C3 — Componentes):** Cobrimos Contexto, Contêineres e Componentes do **C4-Model**, garantindo clareza arquitetural sem o retrabalho de manter diagramas de código que mudam a todo instante.",
         ] },
       ] },
     },
     {
       id: 3, ala: "dac", nome: "🔌 Cabos Soltos no Chão",
-      dica: "Visão macro vai para o Confluence; detalhe técnico vai para o GitHub.",
-      instrucao: "O Grinch embaralhou os cabos da nossa governança! Clique nos 2 botões para conectar cada camada de informação à sua fonte única da verdade (evitando duplicação):",
+      dica: "Visão macro vai para o Confluence; guias e arquitetura técnica vão para o GitHub.",
+      instrucao: "O Grinch embaralhou os cabos da nossa governança! Clique nos **2 botões** para conectar cada camada de informação à sua fonte única da verdade (evitando duplicação):",
       desafio: desafioCabos,
       arquivo: { titulo: "Governança Sem Duplicação: Confluence + GitHub", blocos: [
         { ul: [
-          "**Confluence (Visão Corporativa):** Concentra a visão geral de interesse de toda a Matera, macroarquitetura e links de navegação.",
-          "**GitHub / DaC (Profundidade Técnica):** Guarda toda a documentação técnica detalhada junto ao código.",
-          "**Ganho direto:** Elimina conteúdo duplicado entre plataformas, reduz manutenção manual e torna os merges simples e rastreáveis.",
+          "**Confluence (Gestão e Negócio):** Concentra visão macro, cronogramas, contexto de negócio e comunicação interna da squad.",
+          "**GitHub — Repositório documents (DaC):** Fonte única da verdade para guias de implantação, integração, usuário e arquitetura técnica.",
         ] },
       ] },
     },
     {
       id: 4, ala: "dac", nome: "🎁 Saco de Presentes com Cadeado",
-      dica: "Olhe as 3 meias da lareira: Dev, QA e Ops.",
-      instrucao: "Olhe as **3 meias penduradas na lareira** (Dev, QA, Ops) e associe o foco principal de cada público para destrancar o cadeado:",
+      dica: "São 3 tipos de guia: Usuário, Implantação e Integração.",
+      instrucao: "Olhe os **3 tipos de guia** pendurados na lareira (Usuário, Implantação, Integração) e associe o foco principal de cada um para destrancar o cadeado:",
       desafio: desafioSaco,
-      arquivo: { titulo: "Documentação Sob Medida para 3 Públicos-Chave", blocos: [
+      arquivo: { titulo: "Estrutura de Guias por Finalidade", blocos: [
         { ul: [
-          "**Desenvolvedores (Dev):** Guias de arquitetura, padrões de código, configuração de ambiente, compilação e execução local.",
-          "**Testadores (QA):** Mapeamento de ambientes disponíveis, massas de dados e instruções para execução de testes.",
-          "**Implantadores (Ops):** Roteiro completo de deploy, parâmetros de configuração, scripts de banco de dados e plano de rollback.",
+          "**Guia de Usuário:** Orienta como operar as telas e funcionalidades do produto no dia a dia.",
+          "**Guia de Implantação:** Detalha infraestrutura, Helm Charts, dimensionamento e passo a passo de instalação e upgrade.",
+          "**Guia de Integração:** Especifica contratos de API, rotas, leiautes de arquivo e permissões.",
         ] },
       ] },
     },
@@ -2086,10 +2084,10 @@
 
   function desafioLareira(ctx) {
     selecionarCorretas(ctx, [
-      { texto: "Escrita em texto simples (AsciiDoc) no mesmo repositório/branch do código", certo: true },
-      { texto: "Revisão via Pull Request junto com o desenvolvimento", certo: true },
-      { texto: "Publicação automática em HTML e PDF via pipeline CI/CD", certo: true },
-      { texto: "Edição manual em arquivos .docx fora do Git", certo: false, erro: "Isso vai para a fogueira! O DaC vive no Git." },
+      { texto: "Escrita em Markdown, no repositório documents, organizada por produto e tipo de guia (usuário, implantação, integração)", certo: true },
+      { texto: "Revisão via Pull Request, com o card do Jira vinculado na descrição", certo: true },
+      { texto: "Publicação no portal do cliente a partir do merge na branch principal", certo: true },
+      { texto: 'Editar direto na main, sem Pull Request, "para ganhar tempo"', certo: false, erro: "Nada de editar direto na main! Toda alteração passa por revisão via Pull Request." },
     ], {
       msgFinal: "🔥 Arquivos velhos queimados! O DaC está no ar.",
       aoErrar: (b, o) => {
@@ -2103,15 +2101,15 @@
 
   function desafioQuadro(ctx) {
     selecionarCorretas(ctx, [
-      { texto: "Escritos 100% em texto com PlantUML no Git, cobrindo até a Camada 3 do C4-Model", certo: true },
-      { texto: "Desenhados manualmente no Draw.io/Gliffy até a Camada 4 (Código)", certo: false, erro: "Nada de ferramentas visuais soltas ou Camada 4, que desatualiza rápido!" },
+      { texto: "Escritos em PlantUML (arquivo .puml) versionado no Git, cobrindo até a Camada 3 (C3 — Componentes) do C4-Model", certo: true },
+      { texto: "Desenhados no Draw.io e colados como imagem sem ser versionada no repositório", certo: false, erro: "Imagens estáticas soltas não versionam bem no Git! Usamos PlantUML até o nível C3." },
     ], { msgFinal: "✔ Exato! Diagramas como código, até a Camada 3." });
   }
 
   function desafioCabos({ area, concluir, feedback }) {
     const cabos = [
-      'Ligar "Visão macro, negócio e links corporativos" ➔ Confluence',
-      'Ligar "Arquitetura detalhada, implantação e código" ➔ GitHub (DaC)',
+      'Ligar "Visão macro, cronograma, negócio e comunicação interna da squad" ➔ Confluence',
+      'Ligar "Guias de implantação, integração, usuário e arquitetura técnica" ➔ GitHub (repo documents, DaC)',
     ];
     let ligados = 0;
     cabos.forEach(rotulo => {
@@ -2131,19 +2129,19 @@
 
   function desafioSaco({ area, concluir, feedback }) {
     const linhas = [
-      ["Dev", "Infraestrutura, padrões de código, compilação e execução"],
-      ["QA", "Ambientes disponíveis e como rodar os testes"],
-      ["Ops", "Passo a passo de deploy, parâmetros, banco e rollback"],
+      ["Guia de usuário", "Como operar as telas e funcionalidades do produto"],
+      ["Guia de implantação", "Infraestrutura, Helm Charts, dimensionamento e passo a passo de instalação/upgrade"],
+      ["Guia de integração", "Contrato de API, rotas, leiautes de arquivo e permissões"],
     ];
     let confirmadas = 0;
-    linhas.forEach(([publico, foco]) => {
+    linhas.forEach(([guia, foco]) => {
       const linha = document.createElement("div");
       linha.className = "linha-assoc";
-      const meia = document.createElement("span");
-      meia.className = "meia-rotulo";
-      meia.textContent = `🧦 ${publico} ➔`;
+      const rotulo = document.createElement("span");
+      rotulo.className = "guia-rotulo";
+      rotulo.textContent = `📘 ${guia} ➔`;
       const b = criarBotao(foco, "opcao largo");
-      b.setAttribute("aria-label", `${publico}: ${foco}`);
+      b.setAttribute("aria-label", `${guia}: ${foco}`);
       b.addEventListener("click", () => {
         b.disabled = true;
         b.classList.add("ativo");
@@ -2157,7 +2155,7 @@
           feedback(`Associação confirmada! (${confirmadas}/${linhas.length})`, "ok");
         }
       });
-      linha.append(meia, b);
+      linha.append(rotulo, b);
       area.append(linha);
     });
   }
